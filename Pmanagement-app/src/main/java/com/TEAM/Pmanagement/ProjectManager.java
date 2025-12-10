@@ -1,17 +1,26 @@
 package com.TEAM.Pmanagement;
 
 import java.io.*;
-import java.util.LinkedList; // Project listesi icin java'nin listesini tutuyoruz
-import com.TEAM.Pmanagement.DoublyLinkedList; // Task icin bizimkini kullaniyoruz
+import java.util.LinkedList;
+import java.util.List;
 
 public class ProjectManager {
 
+    // Testlerde dosya adini degistirebilmek icin 'final' yapmadik
+    private String DATA_FILE = "pmanagement_data.dat";
+
     private LinkedList<Project> projects;
     private LinkedList<User> users;
-    private final String DATA_FILE = "pmanagement_data.dat";
 
     public ProjectManager() {
+        // Listeleri baslat
+        projects = new LinkedList<>();
+        users = new LinkedList<>();
+        
+        // Verileri yukle
         loadData();
+        
+        // Eger hic kullanici yoksa varsayilanlari ekle
         if (users.isEmpty()) {
             users.add(new User("admin", "1234", "Manager"));
             users.add(new User("ali", "123", "Member"));
@@ -19,6 +28,15 @@ public class ProjectManager {
             saveData();
         }
     }
+
+    // --- TEST ICIN OZEL METOT ---
+    public void setTestFile(String fileName) {
+        this.DATA_FILE = fileName;
+        this.users = new LinkedList<>();
+        this.projects = new LinkedList<>();
+    }
+
+    // --- DOSYA ISLEMLERI ---
 
     public void saveData() {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(DATA_FILE))) {
@@ -37,17 +55,15 @@ public class ProjectManager {
             try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(DATA_FILE))) {
                 users = (LinkedList<User>) ois.readObject();
                 projects = (LinkedList<Project>) ois.readObject();
-                System.out.println("[Sistem] Veriler yuklendi.");
             } catch (Exception e) {
-                System.out.println("[Uyari] Eski veri yapisi uyumsuz, sifirlaniyor...");
+                System.out.println("[Uyari] Veri dosyasi okunamadi veya bozuk. Sifirlaniyor.");
                 users = new LinkedList<>();
                 projects = new LinkedList<>();
             }
-        } else {
-            users = new LinkedList<>();
-            projects = new LinkedList<>();
         }
     }
+
+    // --- PROJE YONETIM METOTLARI ---
 
     public void createProject(String name, String desc) {
         int newId = projects.size() + 1;
@@ -56,12 +72,11 @@ public class ProjectManager {
         saveData();
         System.out.println("Proje olusturuldu: " + name);
     }
-    
-    // GOREV EKLEME (ARTIK BAGIMLILIK SISTEMI VAR)
+
     public void addTaskToProject(int projectId, String taskName) {
         Project p = getProjectById(projectId);
         if (p != null) {
-            // Task ID otomatik artan yapalim (Basitce)
+            // Task ID otomatik artan
             int newTaskId = p.getTasks().size() + 1; 
             Task t = new Task(newTaskId, taskName);
             p.addTask(t);
@@ -72,12 +87,55 @@ public class ProjectManager {
         }
     }
 
+    public void addDependency(int projectId, int taskId, int dependencyId) {
+        Project p = getProjectById(projectId);
+        if (p != null) {
+            Task targetTask = null;
+            
+            // Bizim ozel DoublyLinkedList uzerinde donuyoruz
+            for(Task t : p.getTasks()) {
+                if(t.getId() == taskId) targetTask = t;
+            }
+            
+            if (targetTask != null) {
+                targetTask.addDependency(dependencyId);
+                saveData();
+                System.out.println("Bagimlilik eklendi.");
+            } else {
+                System.out.println("Gorev bulunamadi.");
+            }
+        }
+    }
+
+    public void analyzeProjectHealth(int projectId) {
+        Project p = getProjectById(projectId);
+        if (p == null) {
+            System.out.println("HATA: Proje bulunamadi!");
+            return;
+        }
+
+        System.out.println("\n--- SCC ANALIZI ---");
+        SccAlgorithm scc = new SccAlgorithm();
+        
+        // Bizim DoublyLinkedList'i gonderiyoruz
+        List<List<Integer>> cycles = scc.findCycles(p.getTasks());
+
+        if (cycles.isEmpty()) {
+            System.out.println("[OK] Dongu yok. Proje saglikli.");
+        } else {
+            System.out.println("[UYARI] DEADLOCK TESPIT EDILDI!");
+            for (List<Integer> cycle : cycles) {
+                System.out.println("Kilitlenen Gorevler: " + cycle.toString());
+            }
+        }
+    }
+
     public void listProjects() {
         if (projects.isEmpty()) {
             System.out.println("Hic proje yok.");
             return;
         }
-        System.out.println("\n--- PROJE LISTESI ---");
+        System.out.println("\n--- PROJELER ---");
         for (Project p : projects) {
             System.out.println(p.toString());
         }
@@ -92,60 +150,4 @@ public class ProjectManager {
 
     public LinkedList<User> getUsers() { return users; }
     public LinkedList<Project> getProjects() { return projects; }
-    
-    
- // --- SCC ANALIZ METODU ---
-
-    public void analyzeProjectHealth(int projectId) {
-        Project p = getProjectById(projectId);
-        if (p == null) {
-            System.out.println("HATA: Proje bulunamadi!");
-            return;
-        }
-
-        System.out.println("\n--- PROJE SAGLIK ANALIZI (SCC ALGORITMASI) ---");
-        System.out.println("Analiz edilen proje: " + p.getProjectName());
-
-        SccAlgorithm scc = new SccAlgorithm();
-        
-        // Bizim ozel DoublyLinkedList'imizi algoritmaya gonderiyoruz
-        java.util.List<java.util.List<Integer>> cycles = scc.findCycles(p.getTasks());
-
-        if (cycles.isEmpty()) {
-            System.out.println("[OK] Projede mantik hatasi (dongu) yok. Gorevler yapilabilir.");
-        } else {
-            System.out.println("[UYARI] PROJEDE DONGUSEL BAGIMLILIK (DEADLOCK) TESPIT EDILDI!");
-            System.out.println("Asagidaki gorev gruplari birbirini kilitliyor:");
-            
-            int count = 1;
-            for (java.util.List<Integer> cycle : cycles) {
-                System.out.print(count + ". Kilitlenme Grubu (Task ID'leri): " + cycle.toString());
-                System.out.println(" -> Bu gorevler asla bitmez!");
-                count++;
-            }
-        }
-    }
-    
-    // Gorevler arasi bagimlilik eklemek icin yeni metot
-    public void addDependency(int projectId, int taskId, int dependencyId) {
-        Project p = getProjectById(projectId);
-        if (p != null) {
-            // Tasklari bulmamiz lazim. DoublyLinkedList uzerinde donuyoruz.
-            Task targetTask = null;
-            Task depTask = null;
-            
-            for(Task t : p.getTasks()) {
-                if(t.getId() == taskId) targetTask = t;
-                if(t.getId() == dependencyId) depTask = t;
-            }
-            
-            if (targetTask != null && depTask != null) {
-                targetTask.addDependency(dependencyId);
-                saveData(); // Kaydet
-                System.out.println("Bagimlilik eklendi: Task " + taskId + " artik Task " + dependencyId + "'ye bagli.");
-            } else {
-                System.out.println("Hata: Gorevler bulunamadi.");
-            }
-        }
-    }
 }

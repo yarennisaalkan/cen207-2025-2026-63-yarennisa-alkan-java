@@ -1,126 +1,106 @@
 package com.TEAM.Pmanagement;
 
+import java.io.InputStream;
+import java.io.PrintStream;
 import java.util.Scanner;
 
 public class Pmanagement {
 
-    // Artik "static" degiller, nesneye ozguler
     private ProjectManager manager;
     private LoginSystem loginSystem;
     private Scanner scanner;
+    private PrintStream printStream;
 
-    // Hata veren kisim burasiydi. Artik "main" degil "run" metodu var.
+    // Normal kullanim icin
+    public Pmanagement() {
+        this(System.in, System.out);
+    }
+
+    // Test icin ozel giris/cikis kapisi
+    public Pmanagement(InputStream inputStream, PrintStream printStream) {
+        this.scanner = new Scanner(inputStream);
+        this.printStream = printStream;
+    }
+
     public void run() {
-        // 1. Veri Yoneticisini Baslat (Dosyadan verileri yukler)
         manager = new ProjectManager();
-        
-        // 2. Giris Sistemini Baslat (Manager'daki kullanicilari kullanir)
         loginSystem = new LoginSystem(manager.getUsers());
-        
-        scanner = new Scanner(System.in);
 
-        System.out.println("=========================================");
-        System.out.println("   SIMPLE PROJECT MANAGEMENT TOOL V1.0   ");
-        System.out.println("=========================================");
+        printStream.println("=== SIMPLE PROJECT MANAGEMENT TOOL ===");
 
         // --- GIRIS EKRANI ---
-        while (true) {
-            System.out.print("\nKullanici Adi (Varsayilan: admin): ");
+        boolean isLoggedIn = false;
+        
+        // Sonsuz dongu yerine Scanner kontrolu (Test bittiginde dongu biter)
+        while (scanner.hasNextLine() && !isLoggedIn) {
+            printStream.print("Kullanici Adi: ");
             String user = scanner.nextLine();
-            System.out.print("Sifre (Varsayilan: 1234): ");
+            printStream.print("Sifre: ");
             String pass = scanner.nextLine();
 
             if (loginSystem.checkLogin(user, pass)) {
-                System.out.println("\n[BASARILI] Hos geldiniz, " + loginSystem.getCurrentUser().getUsername());
-                break; // Giris basarili, donguden cik
+                printStream.println("[BASARILI] Hos geldiniz.");
+                isLoggedIn = true;
             } else {
-                System.out.println("[HATA] Yanlis kullanici adi veya sifre! Tekrar deneyin.");
+                printStream.println("[HATA] Yanlis giris.");
             }
         }
 
-        // --- ANA MENU ---
-        showMainMenu();
+        if (isLoggedIn) {
+            showMainMenu();
+        }
     }
 
     private void showMainMenu() {
-        while (true) {
-            System.out.println("\n--------------------------------");
-            System.out.println("          ANA MENU");
-            System.out.println("--------------------------------");
-            System.out.println("1. Projeleri Listele");
-            System.out.println("2. Yeni Proje Olustur");
-            System.out.println("3. Projeye Gorev Ekle");
-            System.out.println("4. Gorevler Arasi Bagimlilik Ekle (SCC Icin)");
-            System.out.println("5. Proje Saglik Analizi Yap (SCC / Deadlock Kontrol)");
-            System.out.println("6. Cikis ve Kaydet");
-            System.out.print("Seciminiz: ");
-
+        boolean running = true;
+        while (running && scanner.hasNextLine()) {
+            printStream.println("\n--- ANA MENU ---");
+            printStream.println("1. Listele\n2. Olustur\n3. Gorev Ekle\n4. Bagimlilik\n5. SCC Analiz\n6. Cikis");
+            printStream.print("Secim: ");
             String choice = scanner.nextLine();
 
             switch (choice) {
-                case "1":
-                    manager.listProjects();
-                    break;
+                case "1": manager.listProjects(); break;
                 case "2":
-                    System.out.print("Proje Adi: ");
-                    String pName = scanner.nextLine();
-                    System.out.print("Aciklama: ");
-                    String pDesc = scanner.nextLine();
-                    manager.createProject(pName, pDesc);
+                    printStream.print("Ad: ");
+                    String name = scanner.nextLine();
+                    printStream.print("Desc: ");
+                    String desc = scanner.nextLine();
+                    manager.createProject(name, desc);
                     break;
                 case "3":
-                    manager.listProjects();
-                    System.out.print("Hangi Proje ID'sine gorev eklenecek?: ");
                     try {
-                        int pId = Integer.parseInt(scanner.nextLine());
-                        System.out.print("Gorev Adi: ");
-                        String tName = scanner.nextLine();
-                        manager.addTaskToProject(pId, tName);
-                    } catch (NumberFormatException e) {
-                        System.out.println("[Hata] Lutfen sayi giriniz.");
-                    }
+                        printStream.print("Prj ID: ");
+                        int pid = Integer.parseInt(scanner.nextLine());
+                        printStream.print("Gorev Ad: ");
+                        String tname = scanner.nextLine();
+                        manager.addTaskToProject(pid, tname);
+                    } catch (Exception e) { printStream.println("Hata"); }
                     break;
                 case "4":
-                    System.out.println("\n--- BAGIMLILIK EKLEME ---");
-                    System.out.print("Proje ID: ");
                     try {
+                        printStream.print("Prj ID: ");
                         int pId = Integer.parseInt(scanner.nextLine());
-                        Project p = manager.getProjectById(pId);
-                        if(p != null) {
-                            System.out.println(p);
-                            for(Task t : p.getTasks()) System.out.println(t);
-                            
-                            System.out.print("Hangi Gorev BEKLEYECEK? (Task ID): ");
-                            int targetId = Integer.parseInt(scanner.nextLine());
-                            
-                            System.out.print("Hangi Gorevin BITMESI LAZIM? (Dependency ID): ");
-                            int sourceId = Integer.parseInt(scanner.nextLine());
-                            
-                            manager.addDependency(pId, targetId, sourceId);
-                        } else {
-                            System.out.println("Proje bulunamadi.");
-                        }
-                    } catch (Exception e) {
-                        System.out.println("[Hata] Gecersiz giris.");
-                    }
+                        printStream.print("Hedef Task: ");
+                        int tId = Integer.parseInt(scanner.nextLine());
+                        printStream.print("Kaynak Task: ");
+                        int sId = Integer.parseInt(scanner.nextLine());
+                        manager.addDependency(pId, tId, sId);
+                    } catch (Exception e) { printStream.println("Hata"); }
                     break;
                 case "5":
-                    System.out.print("Analiz edilecek Proje ID: ");
                     try {
+                        printStream.print("Prj ID: ");
                         int pId = Integer.parseInt(scanner.nextLine());
                         manager.analyzeProjectHealth(pId);
-                    } catch (NumberFormatException e) {
-                        System.out.println("Sayi giriniz.");
-                    }
+                    } catch (Exception e) { printStream.println("Hata"); }
                     break;
                 case "6":
-                    System.out.println("Veriler kaydediliyor ve cikiliyor...");
-                    manager.saveData(); 
-                    System.out.println("Gule gule!");
-                    System.exit(0);
+                    manager.saveData();
+                    printStream.println("Cikis yapiliyor...");
+                    running = false; // System.exit yerine donguyu kiriyoruz!
                     break;
-                default:
-                    System.out.println("Gecersiz secim.");
+                default: printStream.println("Gecersiz.");
             }
         }
     }
