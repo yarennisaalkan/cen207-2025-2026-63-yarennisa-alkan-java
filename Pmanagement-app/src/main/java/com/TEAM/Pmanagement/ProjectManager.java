@@ -4,36 +4,40 @@ import java.io.*;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Proje Yonetici Sinifi
+ * Proje, gorev ve kullanici verilerini yonetir.
+ * Dosya islemleri ile kalici depolama saglar.
+ */
 public class ProjectManager {
 
-    // Testlerde dosya adini degistirebilmek icin 'final' yapmadik
     private String DATA_FILE = "pmanagement_data.dat";
-
     private LinkedList<Project> projects;
     private LinkedList<User> users;
+    private boolean silentMode = false;
 
     public ProjectManager() {
-        // Listeleri baslat
         projects = new LinkedList<>();
         users = new LinkedList<>();
         
-        // Verileri yukle
         loadData();
         
-        // Eger hic kullanici yoksa varsayilanlari ekle
+        // Varsayilan admin kullanicisi yoksa ekle
         if (users.isEmpty()) {
             users.add(new User("admin", "1234", "Manager"));
-            users.add(new User("ali", "123", "Member"));
-            users.add(new User("veli", "123", "Member"));
             saveData();
         }
     }
 
-    // --- TEST ICIN OZEL METOT ---
+    // --- TEST ICIN OZEL METOTLAR ---
     public void setTestFile(String fileName) {
         this.DATA_FILE = fileName;
         this.users = new LinkedList<>();
         this.projects = new LinkedList<>();
+    }
+    
+    public void setSilentMode(boolean silent) {
+        this.silentMode = silent;
     }
 
     // --- DOSYA ISLEMLERI ---
@@ -42,9 +46,13 @@ public class ProjectManager {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(DATA_FILE))) {
             oos.writeObject(users);
             oos.writeObject(projects);
-            System.out.println("[Sistem] Veriler kaydedildi.");
+            if (!silentMode) {
+                System.out.println("[Sistem] Veriler kaydedildi.");
+            }
         } catch (IOException e) {
-            System.out.println("[Hata] Kayit hatasi: " + e.getMessage());
+            if (!silentMode) {
+                System.out.println("[Hata] Kayit hatasi: " + e.getMessage());
+            }
         }
     }
 
@@ -56,34 +64,53 @@ public class ProjectManager {
                 users = (LinkedList<User>) ois.readObject();
                 projects = (LinkedList<Project>) ois.readObject();
             } catch (Exception e) {
-                System.out.println("[Uyari] Veri dosyasi okunamadi veya bozuk. Sifirlaniyor.");
+                // Dosya bozuksa veya uyumsuzsa sifirla
                 users = new LinkedList<>();
                 projects = new LinkedList<>();
             }
         }
     }
+    
+    /**
+     * Tum verileri sifirlar (yeni baslangic icin)
+     */
+    public void resetAllData() {
+        users = new LinkedList<>();
+        projects = new LinkedList<>();
+        users.add(new User("admin", "1234", "Manager"));
+        saveData();
+    }
 
     // --- PROJE YONETIM METOTLARI ---
 
     public void createProject(String name, String desc) {
-        int newId = projects.size() + 1;
+        // Benzersiz ID olustur
+        int newId = 1;
+        for (Project p : projects) {
+            if (p.getId() >= newId) {
+                newId = p.getId() + 1;
+            }
+        }
+        
         Project p = new Project(newId, name, desc);
         projects.add(p);
         saveData();
-        System.out.println("Proje olusturuldu: " + name);
     }
 
     public void addTaskToProject(int projectId, String taskName) {
         Project p = getProjectById(projectId);
         if (p != null) {
-            // Task ID otomatik artan
-            int newTaskId = p.getTasks().size() + 1; 
+            // Benzersiz Task ID
+            int newTaskId = 1;
+            for (Task t : p.getTasks()) {
+                if (t.getId() >= newTaskId) {
+                    newTaskId = t.getId() + 1;
+                }
+            }
+            
             Task t = new Task(newTaskId, taskName);
             p.addTask(t);
             saveData();
-            System.out.println("Gorev eklendi: " + taskName);
-        } else {
-            System.out.println("Proje bulunamadi!");
         }
     }
 
@@ -92,17 +119,16 @@ public class ProjectManager {
         if (p != null) {
             Task targetTask = null;
             
-            // Bizim ozel DoublyLinkedList uzerinde donuyoruz
-            for(Task t : p.getTasks()) {
-                if(t.getId() == taskId) targetTask = t;
+            for (Task t : p.getTasks()) {
+                if (t.getId() == taskId) {
+                    targetTask = t;
+                    break;
+                }
             }
             
             if (targetTask != null) {
                 targetTask.addDependency(dependencyId);
                 saveData();
-                System.out.println("Bagimlilik eklendi.");
-            } else {
-                System.out.println("Gorev bulunamadi.");
             }
         }
     }
@@ -110,23 +136,30 @@ public class ProjectManager {
     public void analyzeProjectHealth(int projectId) {
         Project p = getProjectById(projectId);
         if (p == null) {
-            System.out.println("HATA: Proje bulunamadi!");
+            System.out.println("[X] HATA: Proje bulunamadi!");
             return;
         }
 
-        System.out.println("\n--- SCC ANALIZI ---");
         SccAlgorithm scc = new SccAlgorithm();
-        
-        // Bizim DoublyLinkedList'i gonderiyoruz
         List<List<Integer>> cycles = scc.findCycles(p.getTasks());
 
         if (cycles.isEmpty()) {
-            System.out.println("[OK] Dongu yok. Proje saglikli.");
+            System.out.println("+===============================================+");
+            System.out.println("|  [OK] PROJE SAGLIKLI                          |");
+            System.out.println("|  Gorevler arasinda dongu (deadlock) yok.      |");
+            System.out.println("|  Tum gorevler sirasyla tamamlanabilir.        |");
+            System.out.println("+===============================================+");
         } else {
-            System.out.println("[UYARI] DEADLOCK TESPIT EDILDI!");
+            System.out.println("+===============================================+");
+            System.out.println("|  [!] UYARI: DEADLOCK TESPIT EDILDI!           |");
+            System.out.println("+-----------------------------------------------+");
             for (List<Integer> cycle : cycles) {
-                System.out.println("Kilitlenen Gorevler: " + cycle.toString());
+                System.out.println("|  Kilitlenen Gorevler: " + cycle.toString());
             }
+            System.out.println("+-----------------------------------------------+");
+            System.out.println("|  Cozum: Dongudeki bagimliliklardan birini     |");
+            System.out.println("|         kaldirarak sorunu giderebilirsiniz.   |");
+            System.out.println("+===============================================+");
         }
     }
 
@@ -148,6 +181,37 @@ public class ProjectManager {
         return null;
     }
 
-    public LinkedList<User> getUsers() { return users; }
-    public LinkedList<Project> getProjects() { return projects; }
+    // --- KULLANICI YONETIMI ---
+    
+    public void addUser(User user) {
+        users.add(user);
+        saveData();
+    }
+    
+    public User getUserByUsername(String username) {
+        for (User u : users) {
+            if (u.getUsername().equals(username)) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    // --- GETTER METOTLARI ---
+    
+    public LinkedList<User> getUsers() { 
+        return users; 
+    }
+    
+    public LinkedList<Project> getProjects() { 
+        return projects; 
+    }
+    
+    public int getProjectCount() {
+        return projects.size();
+    }
+    
+    public int getUserCount() {
+        return users.size();
+    }
 }
