@@ -134,6 +134,55 @@ public class DataStructuresTest {
         iter.next(); // Bos listede next
     }
     
+    @Test
+    public void testDoublyLinkedListIteratorFullCoverage() {
+        DoublyLinkedList<Integer> list = new DoublyLinkedList<>();
+        list.add(1);
+        list.add(2);
+        list.add(3);
+        
+        // Iterator hasNext ve next
+        Iterator<Integer> iter = list.iterator();
+        assertTrue(iter.hasNext());
+        assertEquals(Integer.valueOf(1), iter.next());
+        assertTrue(iter.hasNext());
+        assertEquals(Integer.valueOf(2), iter.next());
+        assertTrue(iter.hasNext());
+        assertEquals(Integer.valueOf(3), iter.next());
+        assertFalse(iter.hasNext()); // Artik eleman yok
+        
+        // Reverse iterator
+        Iterator<Integer> revIter = list.reverseIterator();
+        assertTrue(revIter.hasNext());
+        assertEquals(Integer.valueOf(3), revIter.next());
+        assertEquals(Integer.valueOf(2), revIter.next());
+        assertEquals(Integer.valueOf(1), revIter.next());
+        assertFalse(revIter.hasNext());
+    }
+    
+    @Test(expected = NoSuchElementException.class)
+    public void testDoublyLinkedListReverseIteratorException() {
+        DoublyLinkedList<String> list = new DoublyLinkedList<>();
+        Iterator<String> revIter = list.reverseIterator();
+        revIter.next(); // Bos listede next
+    }
+    
+    @Test
+    public void testDoublyLinkedListIteratorSingleElement() {
+        DoublyLinkedList<String> list = new DoublyLinkedList<>();
+        list.add("only");
+        
+        Iterator<String> iter = list.iterator();
+        assertTrue(iter.hasNext());
+        assertEquals("only", iter.next());
+        assertFalse(iter.hasNext());
+        
+        Iterator<String> revIter = list.reverseIterator();
+        assertTrue(revIter.hasNext());
+        assertEquals("only", revIter.next());
+        assertFalse(revIter.hasNext());
+    }
+    
     // ==================== XOR LINKED LIST TESTS ====================
     
     @Test
@@ -181,6 +230,77 @@ public class DataStructuresTest {
     public void testXORLinkedListInvalidIndex() {
         DoublyLinkedList.XORLinkedList<String> xor = new DoublyLinkedList.XORLinkedList<>();
         xor.get(0);
+    }
+    
+    @Test
+    public void testXORLinkedListIteratorFullCoverage() {
+        DoublyLinkedList.XORLinkedList<Integer> xor = new DoublyLinkedList.XORLinkedList<>();
+        xor.add(1);
+        xor.add(2);
+        xor.add(3);
+        
+        // Forward iterator
+        Iterator<Integer> iter = xor.iterator();
+        assertTrue(iter.hasNext());
+        assertEquals(Integer.valueOf(1), iter.next());
+        assertTrue(iter.hasNext());
+        assertEquals(Integer.valueOf(2), iter.next());
+        assertTrue(iter.hasNext());
+        assertEquals(Integer.valueOf(3), iter.next());
+        assertFalse(iter.hasNext());
+        
+        // Reverse iterator
+        Iterator<Integer> revIter = xor.reverseIterator();
+        assertTrue(revIter.hasNext());
+        assertEquals(Integer.valueOf(3), revIter.next());
+        assertEquals(Integer.valueOf(2), revIter.next());
+        assertEquals(Integer.valueOf(1), revIter.next());
+        assertFalse(revIter.hasNext());
+    }
+    
+    @Test(expected = NoSuchElementException.class)
+    public void testXORLinkedListIteratorException() {
+        DoublyLinkedList.XORLinkedList<String> xor = new DoublyLinkedList.XORLinkedList<>();
+        Iterator<String> iter = xor.iterator();
+        iter.next(); // Bos listede
+    }
+    
+    @Test(expected = NoSuchElementException.class)
+    public void testXORLinkedListReverseIteratorException() {
+        DoublyLinkedList.XORLinkedList<String> xor = new DoublyLinkedList.XORLinkedList<>();
+        Iterator<String> revIter = xor.reverseIterator();
+        revIter.next(); // Bos listede
+    }
+    
+    @Test(expected = NoSuchElementException.class)
+    public void testXORLinkedListRemoveLastEmpty() {
+        DoublyLinkedList.XORLinkedList<String> xor = new DoublyLinkedList.XORLinkedList<>();
+        xor.removeLast();
+    }
+    
+    @Test
+    public void testXORLinkedListSingleElement() {
+        DoublyLinkedList.XORLinkedList<String> xor = new DoublyLinkedList.XORLinkedList<>();
+        xor.add("single");
+        
+        assertEquals(1, xor.size());
+        assertEquals("single", xor.get(0));
+        
+        // Iterator
+        Iterator<String> iter = xor.iterator();
+        assertTrue(iter.hasNext());
+        assertEquals("single", iter.next());
+        assertFalse(iter.hasNext());
+        
+        // Reverse iterator
+        Iterator<String> revIter = xor.reverseIterator();
+        assertTrue(revIter.hasNext());
+        assertEquals("single", revIter.next());
+        assertFalse(revIter.hasNext());
+        
+        // Remove
+        assertEquals("single", xor.removeFirst());
+        assertTrue(xor.isEmpty());
     }
     
     // ==================== STACK AND QUEUE TESTS ====================
@@ -413,6 +533,68 @@ public class DataStructuresTest {
         
         List<Task> sorted = manager.getAllTasksSorted();
         assertEquals(2, sorted.size()); // 1 tane cikarildi
+    }
+    
+    @Test
+    public void testPriorityTaskClass() {
+        // PriorityTask sinifini dogrudan test et
+        Task task = new Task(1, "Test Task");
+        Heap.PriorityTaskManager.PriorityTask pt = 
+            new Heap.PriorityTaskManager.PriorityTask(task, 5);
+        
+        // getPriority() testi
+        assertEquals(5, pt.getPriority());
+        
+        // getTask() testi
+        assertEquals(task, pt.getTask());
+        
+        // toString() testi
+        String str = pt.toString();
+        assertNotNull(str);
+        assertTrue(str.contains("5")); // Priority icermeli
+        assertTrue(str.contains("Test Task")); // Task name icermeli
+    }
+    
+    @Test
+    public void testPriorityTaskCompareTo() {
+        Task t1 = new Task(1, "Task1");
+        Task t2 = new Task(2, "Task2");
+        
+        Heap.PriorityTaskManager.PriorityTask pt1 = 
+            new Heap.PriorityTaskManager.PriorityTask(t1, 1);
+        Heap.PriorityTaskManager.PriorityTask pt2 = 
+            new Heap.PriorityTaskManager.PriorityTask(t2, 5);
+        
+        // compareTo testi - dusuk priority daha kucuk olmali
+        assertTrue(pt1.compareTo(pt2) < 0);
+        assertTrue(pt2.compareTo(pt1) > 0);
+        
+        // Ayni priority
+        Heap.PriorityTaskManager.PriorityTask pt3 = 
+            new Heap.PriorityTaskManager.PriorityTask(t2, 1);
+        assertEquals(0, pt1.compareTo(pt3));
+    }
+    
+    @Test
+    public void testPriorityTaskManagerMultipleOperations() {
+        Heap.PriorityTaskManager manager = new Heap.PriorityTaskManager();
+        
+        // Cok sayida gorev ekle
+        for (int i = 10; i >= 1; i--) {
+            Task t = new Task(i, "Task" + i);
+            manager.addTask(t, i);
+        }
+        
+        assertEquals(10, manager.size());
+        assertFalse(manager.isEmpty());
+        
+        // En yuksek oncelikli (priority=1) ilk cikmali
+        Task first = manager.peekHighestPriority();
+        assertEquals("Task1", first.getName());
+        
+        // Hepsini cikar ve sirala
+        List<Task> allTasks = manager.getAllTasksSorted();
+        assertEquals(10, allTasks.size());
     }
     
     // ==================== BFS AND DFS TESTS ====================
