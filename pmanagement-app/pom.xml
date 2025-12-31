@@ -186,7 +186,7 @@
 							<goal>exec</goal>
 						</goals>
 						<configuration>
-							<executable>C:/Users/ahmet eren yüksel/AppData/Local/Microsoft/WindowsApps/python.exe</executable>
+							<executable>python</executable>
 							<workingDirectory>${project.basedir}/..</workingDirectory>
 							<arguments>
 								<argument>-m</argument>
