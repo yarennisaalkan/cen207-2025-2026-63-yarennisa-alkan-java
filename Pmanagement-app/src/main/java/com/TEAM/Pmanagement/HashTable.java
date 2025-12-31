@@ -5,11 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Hash Table implementasyonu - Chaining (Zincirleme) ile collision handling.
- * Hizli veri arama, ekleme ve silme islemleri icin kullanilir.
+ * Hash Table implementation - Collision handling with Chaining.
+ * Used for fast data search, insertion and deletion operations.
  * 
- * @param <K> Anahtar tipi
- * @param <V> Deger tipi
+ * @param <K> Key type
+ * @param <V> Value type
  */
 public class HashTable<K, V> implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -22,13 +22,18 @@ public class HashTable<K, V> implements Serializable {
     private int capacity;
     
     /**
-     * Anahtar-Deger cifti icin iç sınıf
+     * Inner class for Key-Value pair
      */
     private static class Entry<K, V> implements Serializable {
         private static final long serialVersionUID = 1L;
         K key;
         V value;
         
+        /**
+         * Key-Value pair constructor.
+         * @param key Key
+         * @param value Value
+         */
         Entry(K key, V value) {
             this.key = key;
             this.value = value;
@@ -36,15 +41,15 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Varsayilan kapasiteyle HashTable olusturur
+     * Creates HashTable with default capacity
      */
     public HashTable() {
         this(DEFAULT_CAPACITY);
     }
     
     /**
-     * Belirtilen kapasiteyle HashTable olusturur
-     * @param capacity Baslangic kapasitesi
+     * Creates HashTable with specified capacity
+     * @param capacity Initial capacity
      */
     @SuppressWarnings("unchecked")
     public HashTable(int capacity) {
@@ -58,9 +63,9 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Hash fonksiyonu - Anahtar icin bucket indeksi hesaplar
-     * @param key Anahtar
-     * @return Bucket indeksi
+     * Hash function - Calculates bucket index for key
+     * @param key Key
+     * @return Bucket index
      */
     private int hash(K key) {
         if (key == null) {
@@ -70,16 +75,16 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Anahtar-Deger cifti ekler veya gunceller
-     * @param key Anahtar
-     * @param value Deger
+     * Adds or updates Key-Value pair
+     * @param key Key
+     * @param value Value
      */
     public void put(K key, V value) {
         if (key == null) {
-            throw new IllegalArgumentException("Anahtar null olamaz!");
+            throw new IllegalArgumentException("Key cannot be null!");
         }
         
-        // Load factor kontrolu
+        // Load factor check
         if ((double) size / capacity >= LOAD_FACTOR_THRESHOLD) {
             resize();
         }
@@ -87,7 +92,7 @@ public class HashTable<K, V> implements Serializable {
         int index = hash(key);
         List<Entry<K, V>> bucket = buckets[index];
         
-        // Ayni anahtar varsa guncelle
+        // Update if same key exists
         for (Entry<K, V> entry : bucket) {
             if (entry.key.equals(key)) {
                 entry.value = value;
@@ -95,15 +100,15 @@ public class HashTable<K, V> implements Serializable {
             }
         }
         
-        // Yeni entry ekle
+        // Add new entry
         bucket.add(new Entry<>(key, value));
         size++;
     }
     
     /**
-     * Anahtara karsilik gelen degeri dondurur
-     * @param key Anahtar
-     * @return Deger (bulunamazsa null)
+     * Returns value corresponding to key
+     * @param key Key
+     * @return Value (null if not found)
      */
     public V get(K key) {
         if (key == null) {
@@ -123,9 +128,9 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Anahtar-Deger ciftini siler
-     * @param key Silinecek anahtar
-     * @return Silinen deger (bulunamazsa null)
+     * Removes Key-Value pair
+     * @param key Key to remove
+     * @return Removed value (null if not found)
      */
     public V remove(K key) {
         if (key == null) {
@@ -148,18 +153,18 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Anahtarin tabloda olup olmadigini kontrol eder
-     * @param key Anahtar
-     * @return true eger anahtar varsa
+     * Checks if key exists in table
+     * @param key Key
+     * @return true if key exists
      */
     public boolean containsKey(K key) {
         return get(key) != null;
     }
     
     /**
-     * Degerin tabloda olup olmadigini kontrol eder
-     * @param value Deger
-     * @return true eger deger varsa
+     * Checks if value exists in table
+     * @param value Value
+     * @return true if value exists
      */
     public boolean containsValue(V value) {
         for (List<Entry<K, V>> bucket : buckets) {
@@ -173,23 +178,23 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Tablodaki eleman sayisini dondurur
-     * @return Eleman sayisi
+     * Returns number of elements in table
+     * @return Element count
      */
     public int size() {
         return size;
     }
     
     /**
-     * Tablonun bos olup olmadigini kontrol eder
-     * @return true eger tablo bos ise
+     * Checks if table is empty
+     * @return true if table is empty
      */
     public boolean isEmpty() {
         return size == 0;
     }
     
     /**
-     * Tabloyu temizler
+     * Clears table
      */
     @SuppressWarnings("unchecked")
     public void clear() {
@@ -201,8 +206,8 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Tum anahtarlari dondurur
-     * @return Anahtar listesi
+     * Returns all keys
+     * @return Key list
      */
     public List<K> keys() {
         List<K> keyList = new ArrayList<>();
@@ -215,8 +220,8 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Tum degerleri dondurur
-     * @return Deger listesi
+     * Returns all values
+     * @return Value list
      */
     public List<V> values() {
         List<V> valueList = new ArrayList<>();
@@ -229,7 +234,7 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Tablo kapasitesini iki katina cikarir (rehashing)
+     * Doubles table capacity (rehashing)
      */
     @SuppressWarnings("unchecked")
     private void resize() {
@@ -244,7 +249,7 @@ public class HashTable<K, V> implements Serializable {
             buckets[i] = new ArrayList<>();
         }
         
-        // Eski verileri yeni tabloya aktar
+        // Transfer old data to new table
         for (List<Entry<K, V>> bucket : oldBuckets) {
             for (Entry<K, V> entry : bucket) {
                 put(entry.key, entry.value);
@@ -253,15 +258,15 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Mevcut kapasiteyi dondurur
-     * @return Kapasite
+     * Returns current capacity
+     * @return Capacity
      */
     public int getCapacity() {
         return capacity;
     }
     
     /**
-     * Load factor'u dondurur
+     * Returns load factor
      * @return Load factor
      */
     public double getLoadFactor() {
@@ -269,9 +274,9 @@ public class HashTable<K, V> implements Serializable {
     }
     
     /**
-     * Belirli bir bucket'taki eleman sayisini dondurur
-     * @param index Bucket indeksi
-     * @return Eleman sayisi
+     * Returns number of elements in specific bucket
+     * @param index Bucket index
+     * @return Element count
      */
     public int getBucketSize(int index) {
         if (index < 0 || index >= capacity) {
@@ -299,7 +304,7 @@ public class HashTable<K, V> implements Serializable {
     // ==================== LINEAR PROBING VERSION ====================
     
     /**
-     * Linear Probing ile Open Addressing HashTable
+     * Open Addressing HashTable with Linear Probing
      */
     public static class LinearProbingHashTable<K, V> implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -323,6 +328,13 @@ public class HashTable<K, V> implements Serializable {
             return Math.abs(key.hashCode()) % capacity;
         }
         
+        /**
+         * Inserts a key-value pair using linear probing.
+         * Resizes if load factor exceeds 0.5.
+         * 
+         * @param key Key to insert
+         * @param value Value to map
+         */
         public void put(K key, V value) {
             if ((double) size / capacity >= 0.5) {
                 resize();
@@ -348,6 +360,11 @@ public class HashTable<K, V> implements Serializable {
             deleted[index] = false;
         }
         
+        /**
+         * Retrieves a value by key using linear probing.
+         * @param key Key to search
+         * @return Value if found, null otherwise
+         */
         public V get(K key) {
             int index = hash(key);
             int startIndex = index;
@@ -417,7 +434,7 @@ public class HashTable<K, V> implements Serializable {
     // ==================== DOUBLE HASHING VERSION ====================
     
     /**
-     * Double Hashing ile Open Addressing HashTable
+     * Open Addressing HashTable with Double Hashing
      */
     public static class DoubleHashingTable<K, V> implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -430,22 +447,38 @@ public class HashTable<K, V> implements Serializable {
         
         @SuppressWarnings("unchecked")
         public DoubleHashingTable() {
-            this.capacity = 17; // Asal sayi
+            this.capacity = 17; // Prime number
             this.keys = (K[]) new Object[capacity];
             this.values = (V[]) new Object[capacity];
             this.deleted = new boolean[capacity];
             this.size = 0;
         }
         
+        /**
+         * Primary hash function.
+         * @param key Key
+         * @return Primary index
+         */
         private int hash1(K key) {
             return Math.abs(key.hashCode()) % capacity;
         }
         
+        /**
+         * Secondary hash function for double hashing.
+         * Step size calculation.
+         * @param key Key
+         * @return Step size (non-zero)
+         */
         private int hash2(K key) {
-            // Ikinci hash fonksiyonu - asla 0 donmemeli
+            // Second hash function - should never return 0
             return 7 - (Math.abs(key.hashCode()) % 7);
         }
         
+        /**
+         * Inserts a key-value pair using double hashing.
+         * @param key Key
+         * @param value Value
+         */
         public void put(K key, V value) {
             if ((double) size / capacity >= 0.5) {
                 resize();
@@ -472,6 +505,11 @@ public class HashTable<K, V> implements Serializable {
             deleted[index] = false;
         }
         
+        /**
+         * Retrieves a value using double hashing.
+         * @param key Key
+         * @return Value if found, null otherwise
+         */
         public V get(K key) {
             int index = hash1(key);
             int step = hash2(key);

@@ -4,11 +4,11 @@ import java.io.Serializable;
 import java.util.NoSuchElementException;
 
 /**
- * Stack ve Queue veri yapilari.
- * Stack: LIFO (Son giren ilk cikar) - Undo/Redo islemleri icin
- * Queue: FIFO (Ilk giren ilk cikar) - Gorev sirasi icin
+ * Stack and Queue data structures.
+ * Stack: LIFO (Last In First Out) - For Undo/Redo operations
+ * Queue: FIFO (First In First Out) - For task ordering
  * 
- * @param <T> Generic tip parametresi
+ * @param <T> Generic type parameter
  */
 public class StackAndQueue<T> implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -16,8 +16,8 @@ public class StackAndQueue<T> implements Serializable {
     // ==================== STACK ====================
     
     /**
-     * LIFO (Last In First Out) yapisinda Stack implementasyonu.
-     * Linked list tabanli dinamik boyutlu stack.
+     * Stack implementation in LIFO (Last In First Out) structure.
+     * Dynamic sized stack based on linked list.
      */
     public static class Stack<E> implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -42,8 +42,8 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Stack'e eleman ekler (Push)
-         * @param item Eklenecek eleman
+         * Adds element to stack (Push)
+         * @param item Element to add
          */
         public void push(E item) {
             StackNode<E> newNode = new StackNode<>(item);
@@ -53,13 +53,13 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Stack'ten eleman cikarir ve dondurur (Pop)
-         * @return Cikarilan eleman
-         * @throws NoSuchElementException Stack bos ise
+         * Removes and returns element from stack (Pop)
+         * @return Removed element
+         * @throws NoSuchElementException If stack is empty
          */
         public E pop() {
             if (isEmpty()) {
-                throw new NoSuchElementException("Stack bos! Pop yapilamaz.");
+                throw new NoSuchElementException("Stack is empty! Cannot pop.");
             }
             E data = top.data;
             top = top.next;
@@ -68,35 +68,35 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Stack'in en ustundeki elemani gosterir (cikarmadan)
-         * @return En ustteki eleman
-         * @throws NoSuchElementException Stack bos ise
+         * Shows top element of stack (without removing)
+         * @return Top element
+         * @throws NoSuchElementException If stack is empty
          */
         public E peek() {
             if (isEmpty()) {
-                throw new NoSuchElementException("Stack bos! Peek yapilamaz.");
+                throw new NoSuchElementException("Stack is empty! Cannot peek.");
             }
             return top.data;
         }
         
         /**
-         * Stack'in bos olup olmadigini kontrol eder
-         * @return true eger stack bos ise
+         * Checks if stack is empty
+         * @return true if stack is empty
          */
         public boolean isEmpty() {
             return top == null;
         }
         
         /**
-         * Stack'teki eleman sayisini dondurur
-         * @return Eleman sayisi
+         * Returns number of elements in stack
+         * @return Element count
          */
         public int size() {
             return size;
         }
         
         /**
-         * Stack'i tamamen temizler
+         * Completely clears the stack
          */
         public void clear() {
             top = null;
@@ -104,9 +104,9 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Belirli bir elemanin stack'te olup olmadigini kontrol eder
-         * @param item Aranacak eleman
-         * @return true eger eleman varsa
+         * Checks if specific element exists in stack
+         * @param item Element to search for
+         * @return true if element exists
          */
         public boolean contains(E item) {
             StackNode<E> current = top;
@@ -139,8 +139,8 @@ public class StackAndQueue<T> implements Serializable {
     // ==================== QUEUE ====================
     
     /**
-     * FIFO (First In First Out) yapisinda Queue implementasyonu.
-     * Linked list tabanli dinamik boyutlu kuyruk.
+     * FIFO (First In First Out) Queue implementation.
+     * Dynamic sized queue based on linked list.
      */
     public static class Queue<E> implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -167,8 +167,8 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Kuyruga eleman ekler (Enqueue)
-         * @param item Eklenecek eleman
+         * Adds element to queue (Enqueue)
+         * @param item Element to add
          */
         public void enqueue(E item) {
             QueueNode<E> newNode = new QueueNode<>(item);
@@ -182,13 +182,13 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Kuyruktan eleman cikarir (Dequeue)
-         * @return Cikarilan eleman
-         * @throws NoSuchElementException Kuyruk bos ise
+         * Removes element from queue (Dequeue)
+         * @return Removed element
+         * @throws NoSuchElementException If queue is empty
          */
         public E dequeue() {
             if (isEmpty()) {
-                throw new NoSuchElementException("Kuyruk bos! Dequeue yapilamaz.");
+                throw new NoSuchElementException("Queue is empty! Cannot dequeue.");
             }
             E data = front.data;
             front = front.next;
@@ -200,35 +200,35 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Kuyrugun onundeki elemani gosterir (cikarmadan)
-         * @return Ondeki eleman
-         * @throws NoSuchElementException Kuyruk bos ise
+         * Shows front element of queue (without removing)
+         * @return Front element
+         * @throws NoSuchElementException If queue is empty
          */
         public E peek() {
             if (isEmpty()) {
-                throw new NoSuchElementException("Kuyruk bos! Peek yapilamaz.");
+                throw new NoSuchElementException("Queue is empty! Cannot peek.");
             }
             return front.data;
         }
         
         /**
-         * Kuyrugun bos olup olmadigini kontrol eder
-         * @return true eger kuyruk bos ise
+         * Checks if queue is empty
+         * @return true if queue is empty
          */
         public boolean isEmpty() {
             return front == null;
         }
         
         /**
-         * Kuyruktaki eleman sayisini dondurur
-         * @return Eleman sayisi
+         * Returns number of elements in queue
+         * @return Element count
          */
         public int size() {
             return size;
         }
         
         /**
-         * Kuyrugu tamamen temizler
+         * Completely clears the queue
          */
         public void clear() {
             front = null;
@@ -237,9 +237,9 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Belirli bir elemanin kuyrukta olup olmadigini kontrol eder
-         * @param item Aranacak eleman
-         * @return true eger eleman varsa
+         * Checks if specific element exists in queue
+         * @param item Element to search for
+         * @return true if element exists
          */
         public boolean contains(E item) {
             QueueNode<E> current = front;
@@ -272,8 +272,8 @@ public class StackAndQueue<T> implements Serializable {
     // ==================== UNDO/REDO MANAGER ====================
     
     /**
-     * Undo/Redo islemleri icin ozel yonetici sinif.
-     * Proje yonetiminde yapilan islemleri geri almak icin kullanilir.
+     * Special manager class for Undo/Redo operations.
+     * Used to undo operations in project management.
      */
     public static class UndoRedoManager<E> implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -287,17 +287,17 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Yeni bir islem kaydeder
-         * @param action Yapilan islem
+         * Records a new action
+         * @param action Action performed
          */
         public void recordAction(E action) {
             undoStack.push(action);
-            redoStack.clear(); // Yeni islem yapildiginda redo gecersiz olur
+            redoStack.clear(); // Redo becomes invalid when new action is performed
         }
         
         /**
-         * Son islemi geri alir
-         * @return Geri alinan islem
+         * Undoes last action
+         * @return Undone action
          */
         public E undo() {
             if (canUndo()) {
@@ -309,8 +309,8 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Geri alinan islemi tekrar yapar
-         * @return Tekrar yapilan islem
+         * Redoes undone action
+         * @return Redone action
          */
         public E redo() {
             if (canRedo()) {
@@ -322,23 +322,23 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Geri alma yapilabilir mi?
-         * @return true eger undo yapilabilirse
+         * Can undo be performed?
+         * @return true if undo can be performed
          */
         public boolean canUndo() {
             return !undoStack.isEmpty();
         }
         
         /**
-         * Ileri alma yapilabilir mi?
-         * @return true eger redo yapilabilirse
+         * Can redo be performed?
+         * @return true if redo can be performed
          */
         public boolean canRedo() {
             return !redoStack.isEmpty();
         }
         
         /**
-         * Tum gecmisi temizler
+         * Clears all history
          */
         public void clearHistory() {
             undoStack.clear();
@@ -346,16 +346,16 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Undo stack boyutunu dondurur
-         * @return Undo stack boyutu
+         * Returns undo stack size
+         * @return Undo stack size
          */
         public int undoSize() {
             return undoStack.size();
         }
         
         /**
-         * Redo stack boyutunu dondurur
-         * @return Redo stack boyutu
+         * Returns redo stack size
+         * @return Redo stack size
          */
         public int redoSize() {
             return redoStack.size();
@@ -365,7 +365,7 @@ public class StackAndQueue<T> implements Serializable {
     // ==================== TASK SCHEDULER ====================
     
     /**
-     * Gorev zamanlayici - Kuyruk tabanli FIFO gorev yonetimi.
+     * Task scheduler - Queue-based FIFO task management.
      */
     public static class TaskScheduler implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -379,21 +379,21 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Kuyruga gorev ekler
-         * @param task Eklenecek gorev
+         * Adds task to queue
+         * @param task Task to add
          */
         public void scheduleTask(Task task) {
             taskQueue.enqueue(task);
         }
         
         /**
-         * Siradaki gorevi alir ve tamamlanmislara ekler
-         * @return Islenen gorev
+         * Gets next task and adds to completed tasks
+         * @return Processed task
          */
         public Task processNextTask() {
             if (!taskQueue.isEmpty()) {
                 Task task = taskQueue.dequeue();
-                task.setStatus("Tamamlandi");
+                task.setStatus("Completed");
                 completedTasks.enqueue(task);
                 return task;
             }
@@ -401,8 +401,8 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Siradaki gorevi gosterir (cikarmadan)
-         * @return Siradaki gorev
+         * Shows next task (without removing)
+         * @return Next task
          */
         public Task peekNextTask() {
             if (!taskQueue.isEmpty()) {
@@ -412,23 +412,23 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Bekleyen gorev sayisi
-         * @return Bekleyen gorev sayisi
+         * Number of pending tasks
+         * @return Number of pending tasks
          */
         public int pendingCount() {
             return taskQueue.size();
         }
         
         /**
-         * Tamamlanan gorev sayisi
-         * @return Tamamlanan gorev sayisi
+         * Number of completed tasks
+         * @return Number of completed tasks
          */
         public int completedCount() {
             return completedTasks.size();
         }
         
         /**
-         * Tum bekleyen gorevleri isler
+         * Processes all pending tasks
          */
         public void processAllTasks() {
             while (!taskQueue.isEmpty()) {
@@ -437,8 +437,8 @@ public class StackAndQueue<T> implements Serializable {
         }
         
         /**
-         * Kuyrukta gorev var mi?
-         * @return true eger gorev varsa
+         * Are there tasks in queue?
+         * @return true if tasks exist
          */
         public boolean hasPendingTasks() {
             return !taskQueue.isEmpty();

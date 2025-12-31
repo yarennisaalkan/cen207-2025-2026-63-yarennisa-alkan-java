@@ -5,19 +5,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * KMP (Knuth-Morris-Pratt) String Arama Algoritmasi.
- * Proje ve gorev isimlerinde hizli arama icin kullanilir.
- * Zaman Karmasikligi: O(n + m) - n: metin uzunlugu, m: desen uzunlugu
+ * KMP (Knuth-Morris-Pratt) String Search Algorithm.
+ * Used for fast searching in project and task names.
+ * Time Complexity: O(n + m) - n: text length, m: pattern length
  */
 public class KmpAlgorithm implements Serializable {
     private static final long serialVersionUID = 1L;
+
+    /**
+     * Default constructor for KmpAlgorithm.
+     * Initializes KMP algorithm utility.
+     */
+    public KmpAlgorithm() {
+        // Default constructor
+    }
     
     /**
-     * LPS (Longest Proper Prefix which is also Suffix) dizisini hesaplar.
-     * Bu dizi, eslesme basarisiz oldugunda nereye donulecegini belirler.
+     * Calculates the LPS (Longest Proper Prefix which is also Suffix) array.
+     * This array determines where to return when a match fails.
      * 
-     * @param pattern Aranacak desen
-     * @return LPS dizisi
+     * @param pattern Pattern to search for
+     * @return LPS array
      */
     public int[] computeLPSArray(String pattern) {
         int m = pattern.length();
@@ -27,8 +35,8 @@ public class KmpAlgorithm implements Serializable {
             return lps;
         }
         
-        lps[0] = 0; // Ilk karakter icin LPS her zaman 0
-        int len = 0; // Onceki en uzun prefix-suffix uzunlugu
+        lps[0] = 0; // LPS is always 0 for first character
+        int len = 0; // Previous longest prefix-suffix length
         int i = 1;
         
         while (i < m) {
@@ -50,11 +58,11 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * KMP algoritmasi ile metin icinde desen arar.
+     * Searches for pattern in text using KMP algorithm.
      * 
-     * @param text Aranacak metin
-     * @param pattern Aranacak desen
-     * @return Bulunan tum indekslerin listesi
+     * @param text Text to search in
+     * @param pattern Pattern to search for
+     * @return List of all found indices
      */
     public List<Integer> search(String text, String pattern) {
         List<Integer> result = new ArrayList<>();
@@ -72,8 +80,8 @@ public class KmpAlgorithm implements Serializable {
         
         int[] lps = computeLPSArray(pattern);
         
-        int i = 0; // text indeksi
-        int j = 0; // pattern indeksi
+        int i = 0; // text index
+        int j = 0; // pattern index
         
         while (i < n) {
             if (pattern.charAt(j) == text.charAt(i)) {
@@ -82,7 +90,7 @@ public class KmpAlgorithm implements Serializable {
             }
             
             if (j == m) {
-                // Eslesme bulundu
+                // Match found
                 result.add(i - j);
                 j = lps[j - 1];
             } else if (i < n && pattern.charAt(j) != text.charAt(i)) {
@@ -98,22 +106,22 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Desenin metinde bulunup bulunmadigini kontrol eder.
+     * Checks if pattern exists in text.
      * 
-     * @param text Aranacak metin
-     * @param pattern Aranacak desen
-     * @return true eger desen bulunursa
+     * @param text Text to search in
+     * @param pattern Pattern to search for
+     * @return true if pattern is found
      */
     public boolean contains(String text, String pattern) {
         return !search(text, pattern).isEmpty();
     }
     
     /**
-     * Desenin metinde ilk gecis indeksini bulur.
+     * Finds the first occurrence index of pattern in text.
      * 
-     * @param text Aranacak metin
-     * @param pattern Aranacak desen
-     * @return Ilk gecis indeksi (-1 eger bulunamazsa)
+     * @param text Text to search in
+     * @param pattern Pattern to search for
+     * @return First occurrence index (-1 if not found)
      */
     public int indexOf(String text, String pattern) {
         List<Integer> indices = search(text, pattern);
@@ -121,11 +129,11 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Desenin metinde son gecis indeksini bulur.
+     * Finds the last occurrence index of pattern in text.
      * 
-     * @param text Aranacak metin
-     * @param pattern Aranacak desen
-     * @return Son gecis indeksi (-1 eger bulunamazsa)
+     * @param text Text to search in
+     * @param pattern Pattern to search for
+     * @return Last occurrence index (-1 if not found)
      */
     public int lastIndexOf(String text, String pattern) {
         List<Integer> indices = search(text, pattern);
@@ -133,22 +141,22 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Desenin metinde kac kere gectigini sayar.
+     * Counts how many times pattern appears in text.
      * 
-     * @param text Aranacak metin
-     * @param pattern Aranacak desen
-     * @return Gecis sayisi
+     * @param text Text to search in
+     * @param pattern Pattern to search for
+     * @return Occurrence count
      */
     public int count(String text, String pattern) {
         return search(text, pattern).size();
     }
     
     /**
-     * Buyuk/kucuk harf duyarsiz arama yapar.
+     * Performs case-insensitive search.
      * 
-     * @param text Aranacak metin
-     * @param pattern Aranacak desen
-     * @return Bulunan tum indekslerin listesi
+     * @param text Text to search in
+     * @param pattern Pattern to search for
+     * @return List of all found indices
      */
     public List<Integer> searchIgnoreCase(String text, String pattern) {
         if (text == null || pattern == null) {
@@ -158,12 +166,12 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Metinde deseni baska bir metinle degistirir.
+     * Replaces pattern in text with another text.
      * 
-     * @param text Kaynak metin
-     * @param pattern Aranacak desen
-     * @param replacement Degistirilecek metin
-     * @return Degistirilmis metin
+     * @param text Source text
+     * @param pattern Pattern to search for
+     * @param replacement Replacement text
+     * @return Modified text
      */
     public String replace(String text, String pattern, String replacement) {
         if (text == null || pattern == null || pattern.isEmpty()) {
@@ -191,12 +199,12 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Metinde desenin sadece ilk gecisini degistirir.
+     * Replaces only the first occurrence of pattern in text.
      * 
-     * @param text Kaynak metin
-     * @param pattern Aranacak desen
-     * @param replacement Degistirilecek metin
-     * @return Degistirilmis metin
+     * @param text Source text
+     * @param pattern Pattern to search for
+     * @param replacement Replacement text
+     * @return Modified text
      */
     public String replaceFirst(String text, String pattern, String replacement) {
         if (text == null || pattern == null || pattern.isEmpty()) {
@@ -213,11 +221,11 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Metni desene gore boler.
+     * Splits text by pattern.
      * 
-     * @param text Bolunecek metin
-     * @param delimiter Ayirici desen
-     * @return Bolunmus parcalar
+     * @param text Text to split
+     * @param delimiter Delimiter pattern
+     * @return Split parts
      */
     public String[] split(String text, String delimiter) {
         if (text == null || delimiter == null || delimiter.isEmpty()) {
@@ -244,11 +252,11 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Birden fazla deseni tek seferde arar.
+     * Searches for multiple patterns at once.
      * 
-     * @param text Aranacak metin
-     * @param patterns Aranacak desenler
-     * @return Her desen icin bulunan indeksler
+     * @param text Text to search in
+     * @param patterns Patterns to search for
+     * @return Found indices for each pattern
      */
     public List<List<Integer>> multiSearch(String text, String[] patterns) {
         List<List<Integer>> results = new ArrayList<>();
@@ -261,21 +269,21 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Proje listesinde arama yapar.
+     * Searches in project list.
      * 
-     * @param projects Proje listesi
-     * @param searchTerm Aranacak terim
-     * @return Eslesen projeler
+     * @param projects Project list
+     * @param searchTerm Search term
+     * @return Matching projects
      */
     public List<Project> searchProjects(DoublyLinkedList<Project> projects, String searchTerm) {
         List<Project> results = new ArrayList<>();
         
-        if (searchTerm == null || searchTerm.isEmpty()) {
+        if (projects == null || searchTerm == null || searchTerm.isEmpty()) {
             return results;
         }
         
         for (Project project : projects) {
-            // Proje adinda veya aciklamasinda ara
+            // Search in project name or description
             if (containsIgnoreCase(project.getProjectName(), searchTerm) ||
                 containsIgnoreCase(project.getDescription(), searchTerm)) {
                 results.add(project);
@@ -286,11 +294,11 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Gorev listesinde arama yapar.
+     * Searches in task list.
      * 
-     * @param tasks Gorev listesi
-     * @param searchTerm Aranacak terim
-     * @return Eslesen gorevler
+     * @param tasks Task list
+     * @param searchTerm Search term
+     * @return Matching tasks
      */
     public List<Task> searchTasks(DoublyLinkedList<Task> tasks, String searchTerm) {
         List<Task> results = new ArrayList<>();
@@ -309,7 +317,13 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Buyuk/kucuk harf duyarsiz contains kontrolu.
+     * Case-insensitive contains check.
+     */
+    /**
+     * Case-insensitive contains check helper.
+     * @param text Text to search in
+     * @param pattern Pattern to search for
+     * @return true if pattern is found (case-insensitive)
      */
     private boolean containsIgnoreCase(String text, String pattern) {
         if (text == null || pattern == null) {
@@ -319,11 +333,11 @@ public class KmpAlgorithm implements Serializable {
     }
     
     /**
-     * Iki string arasindaki en uzun ortak alt diziyi bulur.
+     * Finds the longest common substring between two strings.
      * 
-     * @param s1 Birinci string
-     * @param s2 Ikinci string
-     * @return En uzun ortak alt dizi
+     * @param s1 First string
+     * @param s2 Second string
+     * @return Longest common substring
      */
     public String longestCommonSubstring(String s1, String s2) {
         if (s1 == null || s2 == null || s1.isEmpty() || s2.isEmpty()) {
@@ -354,6 +368,6 @@ public class KmpAlgorithm implements Serializable {
     
     @Override
     public String toString() {
-        return "KmpAlgorithm - Hizli String Arama";
+        return "KmpAlgorithm - Fast String Search";
     }
 }

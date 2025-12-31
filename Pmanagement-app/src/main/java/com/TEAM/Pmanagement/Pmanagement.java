@@ -5,400 +5,821 @@ import java.io.PrintStream;
 import java.util.Scanner;
 
 /**
- * Simple Project Management Tool - Ana Uygulama Sinifi
- * Proje yonetimi, gorev takibi ve analiz ozellikleri sunar.
+ * Simple Project Management Tool - Main Application Class
+ * Provides project management, task tracking and analysis features.
  */
 public class Pmanagement {
 
+    /** Manager instance handling project logic */
     private ProjectManager manager;
+    
+    /** Authentication system for user login and registration */
     private LoginSystem loginSystem;
+    
+    /** Scanner for reading user input from console */
     private Scanner scanner;
+    
+    /** Output stream for displaying messages to console */
     private PrintStream out;
+    
+    /** Currently selected menu index */
+    private int selectedIndex = 1;
 
-    // Normal kullanim icin
+    // For normal usage
     public Pmanagement() {
         this(System.in, System.out);
     }
 
-    // Test icin ozel giris/cikis kapisi
+    // Special input/output streams for testing
     public Pmanagement(InputStream inputStream, PrintStream printStream) {
         this.scanner = new Scanner(inputStream);
         this.out = printStream;
     }
 
+    /**
+     * Main application loop.
+     * Initializes systems and handles the main menu cycle.
+     */
     public void run() {
         manager = new ProjectManager();
         loginSystem = new LoginSystem(manager.getUsers());
-
-        showWelcomeScreen();
         
         boolean running = true;
         while (running && scanner.hasNextLine()) {
-            showAuthMenu();
+            showMainCategoryMenu();
             String choice = scanner.nextLine().trim();
+            
+            // Boş girdi kontrolü
+            if (choice.isEmpty()) {
+                continue;
+            }
             
             switch (choice) {
                 case "1":
-                    if (handleLogin()) {
-                        showMainMenu();
-                    }
+                    showUserAuthenticationMenu();
                     break;
                 case "2":
-                    handleRegister();
+                    if (!isLoggedIn()) {
+                        out.println("\n  [!] Please login first to access Project Setup.\n");
+                    } else {
+                        showProjectSetupMenu();
+                    }
                     break;
                 case "3":
-                    out.println("\n Gule gule! Tekrar gorusmek uzere...\n");
+                    if (!isLoggedIn()) {
+                        out.println("\n  [!] Please login first to access Task Assignment.\n");
+                    } else {
+                        showTaskAssignmentMenu();
+                    }
+                    break;
+                case "4":
+                    if (!isLoggedIn()) {
+                        out.println("\n  [!] Please login first to access Progress Tracking.\n");
+                    } else {
+                        showProgressTrackingMenu();
+                    }
+                    break;
+                case "5":
+                    if (!isLoggedIn()) {
+                        out.println("\n  [!] Please login first to access Reporting.\n");
+                    } else {
+                        showReportingMenu();
+                    }
+                    break;
+                case "6":
+                    out.println("\n  Goodbye! See you again...\n");
                     running = false;
                     break;
                 default:
-                    out.println("[!] Gecersiz secim. Lutfen 1-3 arasinda secin.");
+                    out.println("\n  [!] Invalid selection. Please choose between 1-6.\n");
+            }
+        }
+    }
+    
+    /**
+     * Checks if a user is currently logged in.
+     * @return true if a user is logged in, false otherwise
+     */
+    private boolean isLoggedIn() {
+        return loginSystem.getCurrentUser() != null;
+    }
+
+    /**
+     * Displays the main category menu options.
+     * Adapts output based on login status.
+     */
+    private void showMainCategoryMenu() {
+        out.println();
+        out.println("==========================================");
+        out.println("  Simple Project Management Tool - Main Menu");
+        out.println("==========================================");
+        
+        if (isLoggedIn()) {
+            User user = loginSystem.getCurrentUser();
+            out.println("  Logged in as: " + user.getUsername() + " (" + user.getRole() + ")");
+            out.println("------------------------------------------");
+        }
+        out.println();
+        out.println("  1. User Authentication");
+        out.println("  2. Project Setup");
+        out.println("  3. Task Assignment");
+        out.println("  4. Progress Tracking");
+        out.println("  5. Reporting");
+        out.println("  6. Exit");
+        out.println();
+        out.println("------------------------------------------");
+        out.println("Use number keys to choose an option.");
+        out.print("Your choice: ");
+    }
+
+    // ==================== USER AUTHENTICATION MENU ====================
+    
+    /**
+     * Displays and handles the User Authentication menu.
+     * Options: Login, Register, Guest Mode, Logout.
+     */
+    private void showUserAuthenticationMenu() {
+        boolean inMenu = true;
+        while (inMenu) {
+            try {
+                out.println();
+                out.println("==========================================");
+                out.println("       USER AUTHENTICATION");
+                out.println("==========================================");
+                if (isLoggedIn()) {
+                    out.println("  Current User: " + loginSystem.getCurrentUser().getUsername());
+                    out.println("------------------------------------------");
+                }
+            out.println();
+            out.println("  1. Login");
+            out.println("  2. Register");
+            out.println("  3. Guest Mode");
+            out.println("  4. Logout");
+            out.println("  5. Back to Main Menu");
+            out.println();
+                out.print("Your choice: ");
+                out.flush();
+                
+                if (!scanner.hasNextLine()) {
+                    break;
+                }
+                
+                String choice = scanner.nextLine().trim();
+                
+                if (choice.isEmpty()) {
+                    continue;
+                }
+                
+                switch (choice) {
+                    case "1":
+                        handleLogin();
+                        break;
+                    case "2":
+                        handleRegister();
+                        break;
+                    case "3":
+                        handleGuestMode();
+                        break;
+                    case "4":
+                        if (isLoggedIn()) {
+                            manager.saveData();
+                            loginSystem.logout();
+                            out.println("\n  [OK] Logged out successfully.\n");
+                        } else {
+                            out.println("\n  [!] You are not logged in.\n");
+                        }
+                        break;
+                    case "5":
+                        inMenu = false;
+                        // Return immediately without message
+                        return;
+                    default:
+                        out.println("\n  [!] Invalid selection. Please choose between 1-5.\n");
+                }
+            } catch (Exception e) {
+                out.println("\n  [X] ERROR: An error occurred. Returning to main menu.\n");
+                inMenu = false;
             }
         }
     }
 
-    private void showWelcomeScreen() {
-        out.println();
-        out.println("+==============================================================+");
-        out.println("|                                                              |");
-        out.println("|      *** SIMPLE PROJECT MANAGEMENT TOOL ***                  |");
-        out.println("|                                                              |");
-        out.println("|   Proje Yonetimi | Gorev Takibi | Bagimlilik Analizi         |");
-        out.println("|                                                              |");
-        out.println("+==============================================================+");
-        out.println();
-    }
-
-    private void showAuthMenu() {
-        out.println("+------------------------------------+");
-        out.println("|         GIRIS MENUSU               |");
-        out.println("+------------------------------------+");
-        out.println("|  1. Giris Yap                      |");
-        out.println("|  2. Kayit Ol                       |");
-        out.println("|  3. Cikis                          |");
-        out.println("+------------------------------------+");
-        out.print("Seciminiz: ");
-    }
-
+    /**
+     * Handles the user login process.
+     * Prompts for username/password and validates credentials.
+     * 
+     * @return true if login successful
+     */
     private boolean handleLogin() {
-        out.println("\n--- GIRIS YAP ---");
-        out.print("Kullanici Adi: ");
+        out.println("\n  --- LOGIN ---");
+        out.print("  Username: ");
+        if (!scanner.hasNextLine()) return false;
         String username = scanner.nextLine().trim();
-        out.print("Sifre: ");
+        out.print("  Password: ");
+        if (!scanner.hasNextLine()) return false;
         String password = scanner.nextLine();
 
         if (loginSystem.checkLogin(username, password)) {
             User user = loginSystem.getCurrentUser();
             out.println();
-            out.println("+===============================================+");
-            out.println("|  [OK] GIRIS BASARILI!                         |");
-            out.println("|  Hos geldiniz, " + padRight(user.getUsername(), 20) + "     |");
-            out.println("|  Rol: " + padRight(user.getRole(), 20) + "            |");
-            out.println("+===============================================+");
+            out.println("  +===============================================+");
+            out.println("  |  [OK] LOGIN SUCCESSFUL!                       |");
+            out.println("  |  Welcome, " + padRight(user.getUsername(), 20) + "     |");
+            out.println("  |  Role: " + padRight(user.getRole(), 20) + "            |");
+            out.println("  +===============================================+");
             return true;
         } else {
-            out.println("\n[X] HATA: Kullanici adi veya sifre yanlis!");
-            out.println("    Kayitli degilseniz '2' ile kayit olabilirsiniz.\n");
+            out.println("\n  [X] ERROR: Username or password incorrect!");
+            out.println("      If you are not registered, select option '2'.\n");
             return false;
         }
     }
 
+    /**
+     * Handles new user registration process.
+     * Takes username, password and role input.
+     */
     private void handleRegister() {
-        out.println("\n--- YENI KULLANICI KAYDI ---");
-        out.print("Kullanici Adi (min 3 karakter): ");
+        out.println("\n  --- NEW USER REGISTRATION ---");
+        out.print("  Username (min 3 characters): ");
+        if (!scanner.hasNextLine()) return;
         String username = scanner.nextLine().trim();
         
         if (username.length() < 3) {
-            out.println("[X] HATA: Kullanici adi en az 3 karakter olmalidir!\n");
+            out.println("  [X] ERROR: Username must be at least 3 characters!\n");
             return;
         }
         
         if (loginSystem.isUsernameTaken(username)) {
-            out.println("[X] HATA: Bu kullanici adi zaten alinmis!\n");
+            out.println("  [X] ERROR: This username is already taken!\n");
             return;
         }
         
-        out.print("Sifre (min 3 karakter): ");
+        out.print("  Password (min 3 characters): ");
+        if (!scanner.hasNextLine()) return;
         String password = scanner.nextLine();
         
         if (password.length() < 3) {
-            out.println("[X] HATA: Sifre en az 3 karakter olmalidir!\n");
+            out.println("  [X] ERROR: Password must be at least 3 characters!\n");
             return;
         }
         
-        out.print("Sifre Tekrar: ");
+        out.print("  Confirm Password: ");
+        if (!scanner.hasNextLine()) return;
         String passwordConfirm = scanner.nextLine();
         
         if (!password.equals(passwordConfirm)) {
-            out.println("[X] HATA: Sifreler eslesmiyor!\n");
+            out.println("  [X] ERROR: Passwords do not match!\n");
             return;
         }
         
-        out.println("Rol Secin:");
-        out.println("  1. Manager (Yonetici)");
-        out.println("  2. Member (Uye)");
-        out.print("Seciminiz (1-2): ");
+        out.println("  Select Role:");
+        out.println("    1. Manager");
+        out.println("    2. Member");
+        out.print("  Your choice (1-2): ");
+        if (!scanner.hasNextLine()) return;
         String roleChoice = scanner.nextLine().trim();
         String role = roleChoice.equals("1") ? "Manager" : "Member";
         
         if (loginSystem.register(username, password, role)) {
             manager.saveData();
             out.println();
-            out.println("+===============================================+");
-            out.println("|  [OK] KAYIT BASARILI!                         |");
-            out.println("|  Hos geldiniz, " + padRight(username, 20) + "     |");
-            out.println("|  Simdi giris yapabilirsiniz.                  |");
-            out.println("+===============================================+");
+            out.println("  +===============================================+");
+            out.println("  |  [OK] REGISTRATION SUCCESSFUL!                 |");
+            out.println("  |  Welcome, " + padRight(username, 20) + "     |");
+            out.println("  |  You can now login.                            |");
+            out.println("  +===============================================+");
             out.println();
         } else {
-            out.println("[X] HATA: Kayit basarisiz! Lutfen tekrar deneyin.\n");
+            out.println("  [X] ERROR: Registration failed! Please try again.\n");
         }
     }
-
-    private void showMainMenu() {
-        boolean running = true;
-        while (running && scanner.hasNextLine()) {
-            User currentUser = loginSystem.getCurrentUser();
+    
+    /**
+     * Activates guest mode for limited access.
+     * @return true if guest mode activated successfully
+     */
+    private boolean handleGuestMode() {
+        if (loginSystem.enterGuestMode()) {
+            User guest = loginSystem.getCurrentUser();
             out.println();
-            out.println("+-------------------------------------------------+");
-            out.println("|              ANA MENU                           |");
-            out.println("|  Kullanici: " + padRight(currentUser.getUsername() + " (" + currentUser.getRole() + ")", 28) + "   |");
-            out.println("+-------------------------------------------------+");
-            out.println("|  1. Projeleri Listele                           |");
-            out.println("|  2. Yeni Proje Olustur                          |");
-            out.println("|  3. Projeye Gorev Ekle                          |");
-            out.println("|  4. Gorev Bagimliligi Ekle                      |");
-            out.println("|  5. Proje Gorevlerini Gor                       |");
-            out.println("|  6. SCC Analizi (Deadlock Tespit)               |");
-            out.println("|  7. Proje Ara (KMP)                             |");
-            out.println("|  8. Veri Sikistir (Huffman)                     |");
-            out.println("|  9. Cikis Yap                                   |");
-            out.println("+-------------------------------------------------+");
-            out.print("Seciminiz: ");
-            
-            String choice = scanner.nextLine().trim();
+            out.println("  +===============================================+");
+            out.println("  |  [OK] GUEST MODE ENABLED!                     |");
+            out.println("  |  Welcome, " + padRight(guest.getUsername(), 20) + "     |");
+            out.println("  |  Role: " + padRight(guest.getRole(), 20) + "            |");
+            out.println("  |  Note: Some features may be limited.         |");
+            out.println("  +===============================================+");
+            return true;
+        }
+        return false;
+    }
 
-            switch (choice) {
-                case "1":
-                    listProjects();
+    // ==================== PROJECT SETUP MENU ====================
+    
+    /**
+     * Displays Project Setup menu and handles user selection.
+     * Options: Create Project, Manage Projects, Search Projects.
+     */
+    private void showProjectSetupMenu() {
+        boolean inMenu = true;
+        while (inMenu) {
+            try {
+                out.println();
+                out.println("==========================================");
+                out.println("          PROJECT SETUP");
+                out.println("==========================================");
+                out.println();
+                out.println("  1. Create Project");
+                out.println("  2. Manage Projects");
+                out.println("  3. Search Projects (KMP)");
+                out.println("  4. Back to Main Menu");
+                out.println();
+            out.print("Your choice: ");
+                out.flush();
+                
+                String choice = "";
+                if (scanner.hasNextLine()) {
+                    choice = scanner.nextLine().trim();
+                } else {
                     break;
-                case "2":
-                    createProject();
-                    break;
-                case "3":
-                    addTaskToProject();
-                    break;
-                case "4":
-                    addDependency();
-                    break;
-                case "5":
-                    showProjectTasks();
-                    break;
-                case "6":
-                    analyzeProject();
-                    break;
-                case "7":
-                    searchProjects();
-                    break;
-                case "8":
-                    compressData();
-                    break;
-                case "9":
-                    manager.saveData();
-                    loginSystem.logout();
-                    out.println("\n[OK] Cikis yapildi. Ana menuye donuluyor...\n");
-                    running = false;
-                    break;
-                default:
-                    out.println("[!] Gecersiz secim. Lutfen 1-9 arasinda secin.");
+                }
+                
+                if (choice.isEmpty()) {
+                    continue;
+                }
+
+                switch (choice) {
+                    case "1":
+                        createProject();
+                        break;
+                    case "2":
+                        listProjects();
+                        // Menu will continue and show again in next iteration
+                        break;
+                    case "3":
+                        searchProjects();
+                        break;
+                    case "4":
+                        inMenu = false;
+                        // Return immediately without message
+                        return;
+                    default:
+                        out.println("\n  [!] Invalid selection. Please choose between 1-4.\n");
+                }
+            } catch (Exception e) {
+                out.println("\n  [X] ERROR: An error occurred. Returning to main menu.\n");
+                inMenu = false;
             }
         }
     }
 
+    // ==================== TASK ASSIGNMENT MENU ====================
+    
+    /**
+     * Displays Task Assignment menu and handles user selection.
+     * Options: Assign Task, Manage Tasks, Dependencies, Analysis, Compression.
+     */
+    private void showTaskAssignmentMenu() {
+        boolean inMenu = true;
+        while (inMenu) {
+            try {
+                out.println();
+                out.println("==========================================");
+                out.println("         TASK ASSIGNMENT");
+                out.println("==========================================");
+                out.println();
+                out.println("  1. Assign Task");
+                out.println("  2. Manage Tasks");
+                out.println("  3. Add Task Dependency");
+                out.println("  4. SCC Analysis (Deadlock Detection)");
+                out.println("  5. Compress Data (Huffman)");
+                out.println("  6. Back to Main Menu");
+                out.println();
+                out.print("Your choice: ");
+                out.flush();
+                
+                if (!scanner.hasNextLine()) {
+                    break;
+                }
+                
+                String choice = scanner.nextLine().trim();
+                
+                if (choice.isEmpty()) {
+                    continue;
+                }
+                
+                switch (choice) {
+                    case "1":
+                        addTaskToProject();
+                        break;
+                    case "2":
+                        showProjectTasks();
+                        break;
+                    case "3":
+                        addDependency();
+                        break;
+                    case "4":
+                        analyzeProject();
+                        break;
+                    case "5":
+                        compressData();
+                        break;
+                    case "6":
+                        inMenu = false;
+                        // Return immediately without message
+                        return;
+                    default:
+                        out.println("\n  [!] Invalid selection. Please choose between 1-6.\n");
+                }
+            } catch (Exception e) {
+                out.println("\n  [X] ERROR: An error occurred. Returning to main menu.\n");
+                inMenu = false;
+            }
+        }
+    }
+
+    // ==================== PROGRESS TRACKING MENU ====================
+    
+    /**
+     * Displays Progress Tracking menu and handles user selection.
+     * Options: Update Status, View Timeline.
+     */
+    private void showProgressTrackingMenu() {
+        boolean inMenu = true;
+        while (inMenu) {
+            try {
+                out.println();
+                out.println("==========================================");
+                out.println("        PROGRESS TRACKING");
+                out.println("==========================================");
+                out.println();
+                out.println("  1. Update Task Status");
+                out.println("  2. View Progress Timeline");
+                out.println("  3. Back to Main Menu");
+                out.println();
+                out.print("Your choice: ");
+                out.flush();
+                
+                if (!scanner.hasNextLine()) {
+                    break;
+                }
+                
+                String choice = scanner.nextLine().trim();
+                
+                if (choice.isEmpty()) {
+                    continue;
+                }
+                
+                switch (choice) {
+                    case "1":
+                        updateTaskStatus();
+                        break;
+                    case "2":
+                        viewProgressTimeline();
+                        break;
+                    case "3":
+                        inMenu = false;
+                        // Return immediately without message
+                        return;
+                    default:
+                        out.println("\n  [!] Invalid selection. Please choose between 1-3.\n");
+                }
+            } catch (Exception e) {
+                out.println("\n  [X] ERROR: An error occurred. Returning to main menu.\n");
+                inMenu = false;
+            }
+        }
+    }
+
+    // ==================== REPORTING MENU ====================
+    
+    /**
+     * Displays Reporting menu and handles user selection.
+     * Options: Single Report, All Reports, Dependencies.
+     */
+    private void showReportingMenu() {
+        boolean inMenu = true;
+        while (inMenu) {
+            try {
+                out.println();
+                out.println("==========================================");
+                out.println("           REPORTING");
+                out.println("==========================================");
+                out.println();
+                out.println("  1. Generate Single Project Report");
+                out.println("  2. Generate All Project Reports");
+                out.println("  3. View Project Dependencies (BFS/DFS)");
+                out.println("  4. Back to Main Menu");
+                out.println();
+                out.print("Your choice: ");
+                out.flush();
+                
+                if (!scanner.hasNextLine()) {
+                    break;
+                }
+                
+                String choice = scanner.nextLine().trim();
+                
+                if (choice.isEmpty()) {
+                    continue;
+                }
+                
+                switch (choice) {
+                    case "1":
+                        generateProjectReport();
+                        break;
+                    case "2":
+                        generateAllProjectReports();
+                        break;
+                    case "3":
+                        viewProjectDependencies();
+                        break;
+                    case "4":
+                        inMenu = false;
+                        // Return immediately without message
+                        return;
+                    default:
+                        out.println("\n  [!] Invalid selection. Please choose between 1-4.\n");
+                }
+            } catch (Exception e) {
+                out.println("\n  [X] ERROR: An error occurred. Returning to main menu.\n");
+                inMenu = false;
+            }
+        }
+    }
+
+    // ==================== PROJECT OPERATIONS ====================
+
+    /**
+     * Lists all existing projects with their ID, name, task count and description.
+     */
     private void listProjects() {
-        out.println("\n+============================================================+");
-        out.println("|                     PROJELER                               |");
-        out.println("+============================================================+");
+        out.println("\n  +============================================================+");
+        out.println("  |                     PROJECTS                               |");
+        out.println("  +============================================================+");
         
         if (manager.getProjects().isEmpty()) {
-            out.println("|  Henuz hic proje bulunmuyor.                               |");
-            out.println("|  '2' ile yeni proje olusturabilirsiniz.                    |");
+            out.println("  |  No projects found yet.                                   |");
+            out.println("  |  Create a new project from Project Setup menu.            |");
         } else {
             for (Project p : manager.getProjects()) {
-                String line = String.format("|  [%d] %-20s | Gorev: %-3d | %s",
+                String line = String.format("  |  [%d] %-20s | Tasks: %-3d | %s",
                         p.getId(), 
                         truncate(p.getProjectName(), 20),
                         p.getTasks().size(),
                         truncate(p.getDescription(), 15));
-                out.println(padRight(line, 61) + "|");
+                out.println(padRight(line, 63) + "|");
             }
         }
-        out.println("+============================================================+");
+        out.println("  +============================================================+");
+        out.println();
     }
 
+    /**
+     * Creates a new project with user input.
+     * Asks for project name and description.
+     */
     private void createProject() {
-        out.println("\n--- YENI PROJE OLUSTUR ---");
-        out.print("Proje Adi: ");
+        out.println("\n  --- CREATE NEW PROJECT ---");
+        out.print("  Project Name: ");
+        out.flush();
+        
+        try {
         String name = scanner.nextLine().trim();
         
         if (name.isEmpty()) {
-            out.println("[X] HATA: Proje adi bos olamaz!");
+                out.println("  [X] ERROR: Project name cannot be empty!\n");
             return;
         }
         
-        out.print("Proje Aciklamasi: ");
+            out.print("  Project Description: ");
+            out.flush();
         String desc = scanner.nextLine().trim();
         
-        manager.createProject(name, desc.isEmpty() ? "Aciklama yok" : desc);
-        out.println("[OK] Proje basariyla olusturuldu: " + name);
+        manager.createProject(name, desc.isEmpty() ? "No description" : desc);
+            manager.saveData();
+            out.println("  [OK] Project created successfully: " + name);
+        } catch (Exception e) {
+            out.println("  [X] ERROR: Failed to create project. Please try again.\n");
+        }
     }
 
+    /**
+     * Adds a new task to an existing project.
+     * Asks for project ID and task name.
+     */
+    /**
+     * Adds a new task to an existing project.
+     * Asks for project ID and task name.
+     */
     private void addTaskToProject() {
         if (manager.getProjects().isEmpty()) {
-            out.println("[!] Once bir proje olusturmalisiniz.");
+            out.println("\n  [!] You must create a project first.");
             return;
         }
         
         listProjects();
-        out.println("\n--- PROJEYE GOREV EKLE ---");
-        out.print("Proje ID: ");
+        out.println("\n  --- ADD TASK TO PROJECT ---");
+        out.print("  Project ID: ");
         
         try {
-            int projectId = Integer.parseInt(scanner.nextLine().trim());
-            Project p = manager.getProjectById(projectId);
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
             
-            if (p == null) {
-                out.println("[X] HATA: Proje bulunamadi!");
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
             
-            out.print("Gorev Adi: ");
+            int projectId = Integer.parseInt(input);
+            Project p = manager.getProjectById(projectId);
+            
+            if (p == null) {
+                out.println("  [X] ERROR: Project not found!\n");
+                return;
+            }
+            
+            out.print("  Task Name: ");
+            if (!scanner.hasNextLine()) return;
             String taskName = scanner.nextLine().trim();
             
             if (taskName.isEmpty()) {
-                out.println("[X] HATA: Gorev adi bos olamaz!");
+                out.println("  [X] ERROR: Task name cannot be empty!\n");
                 return;
             }
             
             manager.addTaskToProject(projectId, taskName);
-            out.println("[OK] Gorev basariyla eklendi: " + taskName);
+            out.println("  [OK] Task added successfully: " + taskName);
             
         } catch (NumberFormatException e) {
-            out.println("[X] HATA: Gecerli bir proje ID girin!");
+            out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
     }
 
+    /**
+     * Adds dependency between two tasks.
+     * Requires project ID, source task ID and target task ID.
+     */
     private void addDependency() {
         if (manager.getProjects().isEmpty()) {
-            out.println("[!] Once bir proje olusturmalisiniz.");
+            out.println("\n  [!] You must create a project first.");
             return;
         }
         
         listProjects();
-        out.println("\n--- GOREV BAGIMLILIGI EKLE ---");
-        out.print("Proje ID: ");
+        out.println("\n  --- ADD TASK DEPENDENCY ---");
+        out.print("  Project ID: ");
         
         try {
-            int projectId = Integer.parseInt(scanner.nextLine().trim());
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
+            
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            
+            int projectId = Integer.parseInt(input);
             Project p = manager.getProjectById(projectId);
             
             if (p == null) {
-                out.println("[X] HATA: Proje bulunamadi!");
+                out.println("  [X] ERROR: Project not found!\n");
                 return;
             }
             
             if (p.getTasks().isEmpty()) {
-                out.println("[!] Bu projede henuz gorev yok.");
+                out.println("  [!] No tasks in this project yet.\n");
                 return;
             }
             
-            // Gorevleri goster
-            out.println("\nProjedeki Gorevler:");
+            // Show tasks
+            out.println("\n  Tasks in Project:");
             for (Task t : p.getTasks()) {
-                out.println("  [" + t.getId() + "] " + t.getName());
+                out.println("    [" + t.getId() + "] " + t.getName());
             }
             
-            out.print("\nHedef Gorev ID (Bagimli olan): ");
-            int targetId = Integer.parseInt(scanner.nextLine().trim());
+            out.print("\n  Target Task ID (dependent): ");
+            if (!scanner.hasNextLine()) return;
+            String targetInput = scanner.nextLine().trim();
+            if (targetInput.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            int targetId = Integer.parseInt(targetInput);
             
-            out.print("Kaynak Gorev ID (Bagimlilik): ");
-            int sourceId = Integer.parseInt(scanner.nextLine().trim());
+            out.print("  Source Task ID (dependency): ");
+            if (!scanner.hasNextLine()) return;
+            String sourceInput = scanner.nextLine().trim();
+            if (sourceInput.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            int sourceId = Integer.parseInt(sourceInput);
             
             manager.addDependency(projectId, targetId, sourceId);
-            out.println("[OK] Bagimlilik eklendi: Gorev " + targetId + " -> Gorev " + sourceId);
+            out.println("  [OK] Dependency added: Task " + targetId + " -> Task " + sourceId);
             
         } catch (NumberFormatException e) {
-            out.println("[X] HATA: Gecerli bir ID girin!");
+            out.println("  [X] ERROR: Please enter a valid ID!\n");
         }
     }
 
+    /**
+     * Displays all tasks within a specific project.
+     * Shows task ID, name, status and dependencies.
+     */
     private void showProjectTasks() {
         if (manager.getProjects().isEmpty()) {
-            out.println("[!] Henuz proje bulunmuyor.");
+            out.println("\n  [!] No projects found yet.");
             return;
         }
         
         listProjects();
-        out.print("\nProje ID: ");
+        out.print("\n  Project ID: ");
         
         try {
-            int projectId = Integer.parseInt(scanner.nextLine().trim());
-            Project p = manager.getProjectById(projectId);
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
             
-            if (p == null) {
-                out.println("[✗] HATA: Proje bulunamadi!");
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
             
-            out.println("\n+============================================================+");
-            out.println("|  PROJE: " + padRight(p.getProjectName(), 50) + "|");
-            out.println("+============================================================+");
+            int projectId = Integer.parseInt(input);
+            Project p = manager.getProjectById(projectId);
+            
+            if (p == null) {
+                out.println("  [X] ERROR: Project not found!\n");
+                return;
+            }
+            
+            out.println("\n  +============================================================+");
+            out.println("  |  PROJECT: " + padRight(p.getProjectName(), 48) + "|");
+            out.println("  +============================================================+");
             
             if (p.getTasks().isEmpty()) {
-                out.println("|  Bu projede henuz gorev bulunmuyor.                        |");
+                out.println("  |  No tasks in this project yet.                           |");
             } else {
                 for (Task t : p.getTasks()) {
                     String deps = t.getDependencies().isEmpty() ? "-" : t.getDependencies().toString();
-                    String line = String.format("|  [%d] %-20s | Durum: %-10s | Bag: %s",
+                    String line = String.format("  |  [%d] %-20s | Status: %-10s | Dep: %s",
                             t.getId(), 
                             truncate(t.getName(), 20),
                             t.getStatus(),
                             truncate(deps, 10));
-                    out.println(padRight(line, 61) + "|");
+                    out.println(padRight(line, 63) + "|");
                 }
             }
-            out.println("+============================================================+");
+            out.println("  +============================================================+");
             
         } catch (NumberFormatException e) {
-            out.println("[X] HATA: Gecerli bir proje ID girin!");
+            out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
     }
 
+    /**
+     * Performs SCC (Strongly Connected Components) analysis.
+     * Detects circular dependencies in project tasks.
+     */
     private void analyzeProject() {
         if (manager.getProjects().isEmpty()) {
-            out.println("[!] Henuz proje bulunmuyor.");
+            out.println("\n  [!] No projects found yet.");
             return;
         }
         
         listProjects();
-        out.print("\nAnaliz edilecek Proje ID: ");
+        out.print("\n  Project ID to analyze: ");
         
         try {
-            int projectId = Integer.parseInt(scanner.nextLine().trim());
-            out.println("\n--- SCC ANALIZI (Strongly Connected Components) ---");
-            out.println("Bu analiz, gorevler arasinda dongusel bagimliliklari (deadlock) tespit eder.\n");
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
+            
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            
+            int projectId = Integer.parseInt(input);
+            out.println("\n  --- SCC ANALYSIS (Strongly Connected Components) ---");
+            out.println("  This analysis detects circular dependencies (deadlock) between tasks.\n");
             manager.analyzeProjectHealth(projectId);
         } catch (NumberFormatException e) {
-            out.println("[X] HATA: Gecerli bir proje ID girin!");
+            out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
     }
 
+    /**
+     * Searches for projects using KMP algorithm.
+     * Matches search term against project name and description.
+     */
     private void searchProjects() {
-        out.println("\n--- PROJE ARA (KMP Algoritmasi) ---");
-        out.print("Aranacak kelime: ");
+        out.println("\n  --- SEARCH PROJECTS (KMP Algorithm) ---");
+        out.print("  Search term: ");
+        if (!scanner.hasNextLine()) return;
         String searchTerm = scanner.nextLine().trim();
         
         if (searchTerm.isEmpty()) {
-            out.println("[X] HATA: Arama terimi bos olamaz!");
+            out.println("  [X] ERROR: Search term cannot be empty!\n");
             return;
         }
         
@@ -410,30 +831,273 @@ public class Pmanagement {
         
         java.util.List<Project> results = kmp.searchProjects(projectList, searchTerm);
         
-        out.println("\n+============================================================+");
-        out.println("|                  ARAMA SONUCLARI                           |");
-        out.println("+============================================================+");
+        out.println("\n  +============================================================+");
+        out.println("  |                  SEARCH RESULTS                            |");
+        out.println("  +============================================================+");
         
         if (results.isEmpty()) {
-            out.println("|  '" + searchTerm + "' icin sonuc bulunamadi.                       |");
+            out.println("  |  No results found for '" + searchTerm + "'.                        |");
         } else {
-            out.println("|  '" + searchTerm + "' icin " + results.size() + " sonuc bulundu:                         |");
-            out.println("+------------------------------------------------------------+");
+            out.println("  |  " + results.size() + " result(s) found for '" + searchTerm + "':                        |");
+            out.println("  +------------------------------------------------------------+");
             for (Project p : results) {
-                String line = String.format("|  [%d] %s - %s", p.getId(), p.getProjectName(), p.getDescription());
-                out.println(padRight(line, 61) + "|");
+                String line = String.format("  |  [%d] %s - %s", p.getId(), p.getProjectName(), p.getDescription());
+                out.println(padRight(line, 63) + "|");
             }
         }
-        out.println("+============================================================+");
+        out.println("  +============================================================+");
     }
 
+    /**
+     * Updates the status of a specific task.
+     * Options: Pending, In Progress, Completed.
+     */
+    private void updateTaskStatus() {
+        if (manager.getProjects().isEmpty()) {
+            out.println("\n  [!] You must create a project first.");
+            return;
+        }
+        
+        listProjects();
+        out.println("\n  --- UPDATE TASK STATUS ---");
+        out.print("  Project ID: ");
+        
+        try {
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
+            
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            
+            int projectId = Integer.parseInt(input);
+            Project p = manager.getProjectById(projectId);
+            
+            if (p == null) {
+                out.println("  [X] ERROR: Project not found!\n");
+                return;
+            }
+            
+            if (p.getTasks().isEmpty()) {
+                out.println("  [!] No tasks in this project yet.\n");
+                return;
+            }
+            
+            // Show tasks
+            out.println("\n  Tasks in Project:");
+            for (Task t : p.getTasks()) {
+                out.println("    [" + t.getId() + "] " + t.getName() + " - Status: " + t.getStatus());
+            }
+            
+            out.print("\n  Task ID to update: ");
+            if (!scanner.hasNextLine()) return;
+            String taskInput = scanner.nextLine().trim();
+            if (taskInput.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            int taskId = Integer.parseInt(taskInput);
+            
+            out.println("\n  Select new status:");
+            out.println("    1. Pending");
+            out.println("    2. In Progress");
+            out.println("    3. Completed");
+            out.print("  Your choice (1-3): ");
+            if (!scanner.hasNextLine()) return;
+            String statusChoice = scanner.nextLine().trim();
+            
+            if (statusChoice.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            
+            String newStatus;
+            switch (statusChoice) {
+                case "1":
+                    newStatus = "Pending";
+                    break;
+                case "2":
+                    newStatus = "In Progress";
+                    break;
+                case "3":
+                    newStatus = "Completed";
+                    break;
+                default:
+                    out.println("  [X] ERROR: Invalid status selection!\n");
+                    return;
+            }
+            
+            if (manager.updateTaskStatus(projectId, taskId, newStatus)) {
+                out.println("  [OK] Task status updated successfully: " + newStatus);
+            } else {
+                out.println("  [X] ERROR: Task not found or update failed!\n");
+            }
+            
+        } catch (NumberFormatException e) {
+            out.println("  [X] ERROR: Please enter a valid ID!\n");
+        }
+    }
+    
+    /**
+     * Displays progress timeline (Gantt chart style) for a project.
+     */
+    private void viewProgressTimeline() {
+        if (manager.getProjects().isEmpty()) {
+            out.println("\n  [!] No projects found yet.");
+            return;
+        }
+        
+        listProjects();
+        out.print("\n  Project ID: ");
+        
+        try {
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
+            
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            
+            int projectId = Integer.parseInt(input);
+            manager.viewProgressTimeline(projectId);
+        } catch (NumberFormatException e) {
+            out.println("  [X] ERROR: Please enter a valid project ID!\n");
+        }
+    }
+    
+    /**
+     * Generates a detailed text report for a single project.
+     */
+    private void generateProjectReport() {
+        if (manager.getProjects().isEmpty()) {
+            out.println("\n  [!] No projects found yet.");
+            return;
+        }
+        
+        listProjects();
+        out.print("\n  Project ID: ");
+        
+        try {
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
+            
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            
+            int projectId = Integer.parseInt(input);
+            manager.generateProjectReport(projectId);
+        } catch (NumberFormatException e) {
+            out.println("  [X] ERROR: Please enter a valid project ID!\n");
+        }
+    }
+    
+    /**
+     * Generates detailed reports for all existing projects.
+     */
+    private void generateAllProjectReports() {
+        if (manager.getProjects().isEmpty()) {
+            out.println("\n  [!] No projects found yet.");
+            return;
+        }
+        
+        out.println("\n  +============================================================+");
+        out.println("  |              ALL PROJECT REPORTS                          |");
+        out.println("  +============================================================+");
+        
+        for (Project p : manager.getProjects()) {
+            out.println("\n  --- Project: " + p.getProjectName() + " (ID: " + p.getId() + ") ---");
+            manager.generateProjectReport(p.getId());
+        }
+        
+        out.println("\n  +============================================================+");
+        out.println("  |  [OK] All project reports generated successfully.         |");
+        out.println("  +============================================================+");
+    }
+    
+    /**
+     * Visualizes project dependencies using BFS/DFS.
+     * Shows which tasks depend on which others.
+     */
+    private void viewProjectDependencies() {
+        if (manager.getProjects().isEmpty()) {
+            out.println("\n  [!] No projects found yet.");
+            return;
+        }
+        
+        listProjects();
+        out.print("\n  Project ID: ");
+        
+        try {
+            if (!scanner.hasNextLine()) return;
+            String input = scanner.nextLine().trim();
+            
+            if (input.isEmpty()) {
+                out.println("  [!] No input provided. Returning to menu...\n");
+                return;
+            }
+            
+            int projectId = Integer.parseInt(input);
+            Project p = manager.getProjectById(projectId);
+            
+            if (p == null) {
+                out.println("  [X] ERROR: Project not found!\n");
+                return;
+            }
+            
+            if (p.getTasks().isEmpty()) {
+                out.println("  [!] No tasks in this project yet.\n");
+                return;
+            }
+            
+            out.println("\n  +============================================================+");
+            out.println("  |  PROJECT DEPENDENCIES (BFS/DFS Analysis)                 |");
+            out.println("  +============================================================+");
+            out.println("  |  Project: " + padRight(p.getProjectName(), 48) + "|");
+            out.println("  +------------------------------------------------------------+");
+            
+            BfsAndDfs graph = new BfsAndDfs();
+            for (Task t : p.getTasks()) {
+                for (Integer depId : t.getDependencies()) {
+                    graph.addEdge(t.getId(), depId);
+                }
+            }
+            
+            if (p.getTasks().size() > 0) {
+                out.println("  |  Task Dependencies:                                      |");
+                for (Task t : p.getTasks()) {
+                    if (!t.getDependencies().isEmpty()) {
+                        String deps = t.getDependencies().toString();
+                        out.println("  |    Task [" + t.getId() + "] " + padRight(truncate(t.getName(), 20), 20) + 
+                                   " depends on: " + padRight(deps, 20) + "|");
+                    }
+                }
+            } else {
+                out.println("  |  No dependencies found in this project.                 |");
+            }
+            
+            out.println("  +============================================================+");
+            
+        } catch (NumberFormatException e) {
+            out.println("  [X] ERROR: Please enter a valid project ID!\n");
+        }
+    }
+
+    /**
+     * Demonstrates Huffman coding compression.
+     * Compresses user input string.
+     */
     private void compressData() {
-        out.println("\n--- HUFFMAN SIKISTIRMA ---");
-        out.print("Sikistirilacak metin girin: ");
+        out.println("\n  --- HUFFMAN COMPRESSION ---");
+        out.print("  Enter text to compress: ");
+        if (!scanner.hasNextLine()) return;
         String text = scanner.nextLine();
         
         if (text.isEmpty()) {
-            out.println("[X] HATA: Metin bos olamaz!");
+            out.println("  [X] ERROR: Text cannot be empty!\n");
             return;
         }
         
@@ -442,21 +1106,21 @@ public class Pmanagement {
         String decompressed = huffman.decompress(compressed);
         double ratio = huffman.getCompressionRatio(text, compressed);
         
-        out.println("\n+============================================================+");
-        out.println("|              HUFFMAN SIKISTIRMA SONUCU                     |");
-        out.println("+============================================================+");
-        out.println("|  Orijinal:    " + padRight(truncate(text, 40), 44) + "|");
-        out.println("|  Sikistirilmis: " + padRight(truncate(compressed, 40), 42) + "|");
-        out.println("|  Acilmis:     " + padRight(truncate(decompressed, 40), 44) + "|");
-        out.println("+------------------------------------------------------------+");
-        out.println("|  Orijinal Boyut:     " + padRight(text.length() * 8 + " bit", 37) + "|");
-        out.println("|  Sikistirilmis:      " + padRight(compressed.length() + " bit", 37) + "|");
-        out.println("|  Sikistirma Orani:   " + padRight(String.format("%.2f%%", ratio), 37) + "|");
-        out.println("|  Dogrulama:          " + padRight(text.equals(decompressed) ? "BASARILI [OK]" : "HATALI [X]", 37) + "|");
-        out.println("+============================================================+");
+        out.println("\n  +============================================================+");
+        out.println("  |              HUFFMAN COMPRESSION RESULT                    |");
+        out.println("  +============================================================+");
+        out.println("  |  Original:    " + padRight(truncate(text, 40), 44) + "|");
+        out.println("  |  Compressed:  " + padRight(truncate(compressed, 40), 42) + "|");
+        out.println("  |  Decompressed: " + padRight(truncate(decompressed, 40), 43) + "|");
+        out.println("  +------------------------------------------------------------+");
+        out.println("  |  Original Size:     " + padRight(text.length() * 8 + " bit", 37) + "|");
+        out.println("  |  Compressed:        " + padRight(compressed.length() + " bit", 37) + "|");
+        out.println("  |  Compression Ratio: " + padRight(String.format("%.2f%%", ratio), 37) + "|");
+        out.println("  |  Verification:      " + padRight(text.equals(decompressed) ? "SUCCESS [OK]" : "FAILED [X]", 37) + "|");
+        out.println("  +============================================================+");
     }
 
-    // Yardimci metodlar
+    // Helper methods
     private String padRight(String s, int n) {
         if (s == null) s = "";
         return String.format("%-" + n + "s", s);

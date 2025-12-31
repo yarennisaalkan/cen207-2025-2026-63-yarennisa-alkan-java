@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 /**
- * Min-Heap ve Max-Heap implementasyonu.
- * Oncelikli gorev yonetimi ve Heap Sort icin kullanilir.
+ * Min-Heap and Max-Heap implementation.
+ * Used for priority task management and Heap Sort.
  * 
- * @param <T> Comparable olmasi gereken generic tip
+ * @param <T> Generic type that must be Comparable
  */
 public class Heap<T extends Comparable<T>> implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -18,15 +18,15 @@ public class Heap<T extends Comparable<T>> implements Serializable {
     private boolean isMinHeap;
     
     /**
-     * Varsayilan olarak Min-Heap olusturur
+     * Creates Min-Heap by default
      */
     public Heap() {
         this(true);
     }
     
     /**
-     * Heap tipini belirleyerek olusturur
-     * @param isMinHeap true ise Min-Heap, false ise Max-Heap
+     * Creates heap with specified type
+     * @param isMinHeap true for Min-Heap, false for Max-Heap
      */
     public Heap(boolean isMinHeap) {
         this.heap = new ArrayList<>();
@@ -34,8 +34,8 @@ public class Heap<T extends Comparable<T>> implements Serializable {
     }
     
     /**
-     * Heap'e eleman ekler
-     * @param item Eklenecek eleman
+     * Adds element to heap
+     * @param item Element to add
      */
     public void insert(T item) {
         heap.add(item);
@@ -43,13 +43,13 @@ public class Heap<T extends Comparable<T>> implements Serializable {
     }
     
     /**
-     * Kok elemani cikarir ve dondurur
-     * @return Kok eleman (Min-Heap'te en kucuk, Max-Heap'te en buyuk)
-     * @throws NoSuchElementException Heap bos ise
+     * Extracts and returns root element
+     * @return Root element (smallest in Min-Heap, largest in Max-Heap)
+     * @throws NoSuchElementException If heap is empty
      */
     public T extractRoot() {
         if (isEmpty()) {
-            throw new NoSuchElementException("Heap bos! Extract yapilamaz.");
+            throw new NoSuchElementException("Heap is empty! Cannot extract.");
         }
         
         T root = heap.get(0);
@@ -64,52 +64,52 @@ public class Heap<T extends Comparable<T>> implements Serializable {
     }
     
     /**
-     * Kok elemani gosterir (cikarmadan)
-     * @return Kok eleman
-     * @throws NoSuchElementException Heap bos ise
+     * Shows root element (without removing)
+     * @return Root element
+     * @throws NoSuchElementException If heap is empty
      */
     public T peek() {
         if (isEmpty()) {
-            throw new NoSuchElementException("Heap bos! Peek yapilamaz.");
+            throw new NoSuchElementException("Heap is empty! Cannot peek.");
         }
         return heap.get(0);
     }
     
     /**
-     * Heap'in bos olup olmadigini kontrol eder
-     * @return true eger heap bos ise
+     * Checks if heap is empty
+     * @return true if heap is empty
      */
     public boolean isEmpty() {
         return heap.isEmpty();
     }
     
     /**
-     * Heap'teki eleman sayisini dondurur
-     * @return Eleman sayisi
+     * Returns number of elements in heap
+     * @return Element count
      */
     public int size() {
         return heap.size();
     }
     
     /**
-     * Heap'i tamamen temizler
+     * Completely clears the heap
      */
     public void clear() {
         heap.clear();
     }
     
     /**
-     * Belirli bir elemanin heap'te olup olmadigini kontrol eder
-     * @param item Aranacak eleman
-     * @return true eger eleman varsa
+     * Checks if specific element exists in heap
+     * @param item Element to search for
+     * @return true if element exists
      */
     public boolean contains(T item) {
         return heap.contains(item);
     }
     
     /**
-     * Heap'i sirali liste olarak dondurur (Heap Sort)
-     * @return Sirali liste
+     * Returns heap as sorted list (Heap Sort)
+     * @return Sorted list
      */
     public List<T> heapSort() {
         List<T> sorted = new ArrayList<>();
@@ -119,25 +119,25 @@ public class Heap<T extends Comparable<T>> implements Serializable {
             sorted.add(extractRoot());
         }
         
-        // Heap'i geri yukle
+        // Restore heap
         heap = backup;
         
         return sorted;
     }
     
     /**
-     * Array'i heap'e donusturur (Heapify)
-     * @param items Donusturulecek liste
+     * Converts array to heap (Heapify)
+     * @param items List to convert
      */
     public void buildHeap(List<T> items) {
         heap = new ArrayList<>(items);
-        // Son ic dugumden baslayarak asagi heapify
+        // Start from last internal node and heapify down
         for (int i = (heap.size() / 2) - 1; i >= 0; i--) {
             heapifyDown(i);
         }
     }
     
-    // Yukari dogru heap duzenleme
+    // Heapify up
     private void heapifyUp(int index) {
         while (index > 0) {
             int parentIndex = (index - 1) / 2;
@@ -150,7 +150,7 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
     }
     
-    // Asagi dogru heap duzenleme
+    // Heapify down
     private void heapifyDown(int index) {
         int size = heap.size();
         
@@ -176,7 +176,7 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
     }
     
-    // Karsilastirma (Min-Heap veya Max-Heap'e gore)
+    // Comparison (according to Min-Heap or Max-Heap)
     private boolean compare(T a, T b) {
         if (isMinHeap) {
             return a.compareTo(b) < 0;
@@ -185,7 +185,7 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
     }
     
-    // Iki elemani yer degistirir
+    // Swaps two elements
     private void swap(int i, int j) {
         T temp = heap.get(i);
         heap.set(i, heap.get(j));
@@ -193,8 +193,8 @@ public class Heap<T extends Comparable<T>> implements Serializable {
     }
     
     /**
-     * Min-Heap mi kontrol eder
-     * @return true eger Min-Heap ise
+     * Checks if it's Min-Heap
+     * @return true if Min-Heap
      */
     public boolean isMinHeap() {
         return isMinHeap;
@@ -208,8 +208,8 @@ public class Heap<T extends Comparable<T>> implements Serializable {
     // ==================== PRIORITY TASK MANAGER ====================
     
     /**
-     * Oncelik bazli gorev yonetici sinifi.
-     * Gorevleri onceliklerine gore siralar ve en yuksek onceligekileri ilk isler.
+     * Priority-based task manager class.
+     * Sorts tasks by priority and processes highest priority ones first.
      */
     public static class PriorityTaskManager implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -221,13 +221,13 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
         
         /**
-         * Oncelikli gorev sinifi
+         * Priority task class
          */
         public static class PriorityTask implements Comparable<PriorityTask>, Serializable {
             private static final long serialVersionUID = 1L;
             
             private Task task;
-            private int priority; // Dusuk sayi = Yuksek oncelik
+            private int priority; // Low number = High priority
             
             public PriorityTask(Task task, int priority) {
                 this.task = task;
@@ -249,9 +249,9 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
         
         /**
-         * Gorev ekler
-         * @param task Gorev
-         * @param priority Oncelik (1=En yuksek)
+         * Adds task
+         * @param task Task
+         * @param priority Priority (1=Highest)
          */
         public void addTask(Task task, int priority) {
             PriorityTask pt = new PriorityTask(task, priority);
@@ -260,8 +260,8 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
         
         /**
-         * En yuksek oncelikli gorevi alir
-         * @return En oncelikli gorev
+         * Gets highest priority task
+         * @return Highest priority task
          */
         public Task getHighestPriorityTask() {
             if (isEmpty()) {
@@ -280,8 +280,8 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
         
         /**
-         * En yuksek oncelikli gorevi gosterir
-         * @return En oncelikli gorev
+         * Shows highest priority task
+         * @return Highest priority task
          */
         public Task peekHighestPriority() {
             if (isEmpty()) {
@@ -291,16 +291,16 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
         
         /**
-         * Bos mu kontrol eder
-         * @return true eger bos ise
+         * Checks if empty
+         * @return true if empty
          */
         public boolean isEmpty() {
             return heap.isEmpty();
         }
         
         /**
-         * Gorev sayisi
-         * @return Gorev sayisi
+         * Task count
+         * @return Task count
          */
         public int size() {
             return heap.size();
@@ -348,8 +348,8 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
         
         /**
-         * Tum gorevleri oncelik sirasina gore listeler
-         * @return Sirali gorev listesi
+         * Lists all tasks sorted by priority
+         * @return Sorted task list
          */
         public List<Task> getAllTasksSorted() {
             List<Task> result = new ArrayList<>();
