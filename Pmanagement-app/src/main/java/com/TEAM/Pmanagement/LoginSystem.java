@@ -3,23 +3,38 @@ package com.TEAM.Pmanagement;
 import java.util.LinkedList;
 
 /**
- * Kullanici giris ve kayit sistemi.
- * Kullanici dogrulama, yeni kayit ve rol yonetimi islemleri.
+ * User login and registration system.
+ * Handles user authentication, new registration and role management operations.
+ * Supports both regular users and guest mode access.
+ * 
+ * @author TEAM
+ * @version 1.0
+ * @since 2025
+ * @see User
  */
 public class LoginSystem {
     
+    /** List of registered users in the system */
     private LinkedList<User> users;
+    
+    /** The currently logged in user, or null if no user is logged in */
     private User currentUser;
 
+    /**
+     * Constructs a new LoginSystem with the specified user list.
+     * 
+     * @param users The list of registered users
+     */
     public LoginSystem(LinkedList<User> users) {
         this.users = users;
     }
 
     /**
-     * Kullanici girisi kontrol eder
-     * @param username Kullanici adi
-     * @param password Sifre
-     * @return true eger giris basarili ise
+     * Checks user login credentials and logs in the user if valid.
+     * 
+     * @param username The username to check
+     * @param password The password to verify
+     * @return true if login is successful, false otherwise
      */
     public boolean checkLogin(String username, String password) {
         if (username == null || password == null || username.trim().isEmpty()) {
@@ -36,38 +51,41 @@ public class LoginSystem {
     }
     
     /**
-     * Yeni kullanici kaydeder
-     * @param username Kullanici adi
-     * @param password Sifre
-     * @param role Rol (Manager/Member)
-     * @return true eger kayit basarili ise
+     * Registers a new user in the system.
+     * 
+     * @param username The desired username (must be unique)
+     * @param password The password (minimum 3 characters)
+     * @param role The user role ("Manager" or "Member")
+     * @return true if registration is successful, false otherwise
      */
     public boolean register(String username, String password, String role) {
-        // Bos alan kontrolu
+        // Empty field check
         if (username == null || password == null || username.trim().isEmpty() || password.trim().isEmpty()) {
             return false;
         }
         
-        // Kullanici adi zaten var mi?
+        // Is username already taken?
         if (isUsernameTaken(username)) {
             return false;
         }
         
-        // Sifre uzunluk kontrolu
+        // Password length check
         if (password.length() < 3) {
             return false;
         }
         
-        // Yeni kullanici olustur ve ekle
+        // Create and add new user
         User newUser = new User(username.trim(), password, role != null ? role : "Member");
         users.add(newUser);
         return true;
     }
     
     /**
-     * Kullanici adi alinmis mi kontrol eder
-     * @param username Kontrol edilecek kullanici adi
-     * @return true eger kullanici adi alinmissa
+     * Checks if a username is already taken by another user.
+     * Comparison is case-insensitive.
+     * 
+     * @param username The username to check
+     * @return true if username is taken, false otherwise
      */
     public boolean isUsernameTaken(String username) {
         if (username == null) return false;
@@ -81,16 +99,17 @@ public class LoginSystem {
     }
     
     /**
-     * Kullanici sifresini degistirir
-     * @param username Kullanici adi
-     * @param oldPassword Eski sifre
-     * @param newPassword Yeni sifre
-     * @return true eger degisiklik basarili ise
+     * Changes the password for a user.
+     * 
+     * @param username The username of the user
+     * @param oldPassword The current password for verification
+     * @param newPassword The new password to set
+     * @return true if password was changed successfully, false otherwise
      */
     public boolean changePassword(String username, String oldPassword, String newPassword) {
         for (User u : users) {
             if (u.getUsername().equals(username) && u.getPassword().equals(oldPassword)) {
-                // User'da setter olmadigi icin yeni user olusturup degistiriyoruz
+                // Since User doesn't have a setter, we create a new user and replace it
                 int index = users.indexOf(u);
                 users.set(index, new User(username, newPassword, u.getRole()));
                 return true;
@@ -100,33 +119,57 @@ public class LoginSystem {
     }
     
     /**
-     * Mevcut giris yapmis kullaniciyi dondurur
-     * @return Mevcut kullanici
+     * Returns the currently logged in user.
+     * 
+     * @return The current User, or null if no user is logged in
      */
     public User getCurrentUser() {
         return currentUser;
     }
     
     /**
-     * Kullaniciyi cikis yaptirir
+     * Logs out the current user.
+     * Sets the current user to null.
      */
     public void logout() {
         currentUser = null;
     }
     
     /**
-     * Kullanici sayisini dondurur
-     * @return Kullanici sayisi
+     * Returns the total number of registered users.
+     * 
+     * @return The count of registered users
      */
     public int getUserCount() {
         return users.size();
     }
     
     /**
-     * Mevcut kullanici Manager mi kontrol eder
-     * @return true eger Manager ise
+     * Checks if the current user has Manager role.
+     * 
+     * @return true if current user is a Manager, false otherwise
      */
     public boolean isCurrentUserManager() {
         return currentUser != null && "Manager".equalsIgnoreCase(currentUser.getRole());
+    }
+    
+    /**
+     * Enters guest mode by creating a temporary guest user.
+     * Guest users have limited permissions.
+     * 
+     * @return true if guest mode was enabled successfully
+     */
+    public boolean enterGuestMode() {
+        currentUser = new User("Guest", "", "Guest");
+        return true;
+    }
+    
+    /**
+     * Checks if the current user is in guest mode.
+     * 
+     * @return true if current user is a Guest, false otherwise
+     */
+    public boolean isGuestMode() {
+        return currentUser != null && "Guest".equalsIgnoreCase(currentUser.getRole());
     }
 }

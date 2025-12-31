@@ -4,18 +4,18 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * Graf uzerinde BFS (Breadth-First Search) ve DFS (Depth-First Search) algoritmalari.
- * Proje bagimliliklarini analiz etmek ve gorev siralama icin kullanilir.
+ * BFS (Breadth-First Search) and DFS (Depth-First Search) algorithms on graphs.
+ * Used to analyze project dependencies and task ordering.
  */
 public class BfsAndDfs implements Serializable {
     private static final long serialVersionUID = 1L;
     
-    // Graf yapisi: Her dugum icin komsu listesi
+    // Graph structure: Adjacency list for each vertex
     private Map<Integer, List<Integer>> adjacencyList;
     private int vertexCount;
     
     /**
-     * Bos graf olusturur
+     * Creates empty graph
      */
     public BfsAndDfs() {
         this.adjacencyList = new HashMap<>();
@@ -23,8 +23,8 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Graf'a dugum ekler
-     * @param vertex Eklenecek dugum
+     * Adds vertex to graph
+     * @param vertex Vertex to add
      */
     public void addVertex(int vertex) {
         if (!adjacencyList.containsKey(vertex)) {
@@ -34,9 +34,9 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Iki dugum arasinda yonlu kenar ekler
-     * @param from Kaynak dugum
-     * @param to Hedef dugum
+     * Adds directed edge between two vertices
+     * @param from Source vertex
+     * @param to Target vertex
      */
     public void addEdge(int from, int to) {
         addVertex(from);
@@ -45,9 +45,9 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Iki dugum arasinda yonsuz kenar ekler
-     * @param v1 Birinci dugum
-     * @param v2 Ikinci dugum
+     * Adds undirected edge between two vertices
+     * @param v1 First vertex
+     * @param v2 Second vertex
      */
     public void addUndirectedEdge(int v1, int v2) {
         addVertex(v1);
@@ -57,9 +57,9 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * BFS (Genislik Oncelikli Arama) - En kisa yol bulma
-     * @param start Baslangic dugumu
-     * @return Ziyaret sirasi listesi
+     * BFS (Breadth-First Search) - Shortest path finding
+     * @param start Starting vertex
+     * @return List of visited vertices in order
      */
     public List<Integer> bfs(int start) {
         List<Integer> visited = new ArrayList<>();
@@ -90,9 +90,9 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * DFS (Derinlik Oncelikli Arama) - Iteratif versiyon
-     * @param start Baslangic dugumu
-     * @return Ziyaret sirasi listesi
+     * DFS (Depth-First Search) - Iterative version
+     * @param start Starting vertex
+     * @return List of visited vertices in order
      */
     public List<Integer> dfs(int start) {
         List<Integer> visited = new ArrayList<>();
@@ -113,7 +113,7 @@ public class BfsAndDfs implements Serializable {
                 visitedSet.add(current);
                 visited.add(current);
                 
-                // Komşuları ters sırada ekle (doğru sıralama için)
+                // Add neighbors in reverse order (for correct ordering)
                 List<Integer> neighbors = adjacencyList.get(current);
                 for (int i = neighbors.size() - 1; i >= 0; i--) {
                     if (!visitedSet.contains(neighbors.get(i))) {
@@ -127,9 +127,9 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * DFS (Derinlik Oncelikli Arama) - Recursive versiyon
-     * @param start Baslangic dugumu
-     * @return Ziyaret sirasi listesi
+     * DFS (Depth-First Search) - Recursive version
+     * @param start Starting vertex
+     * @return List of visited vertices in order
      */
     public List<Integer> dfsRecursive(int start) {
         List<Integer> visited = new ArrayList<>();
@@ -142,6 +142,13 @@ public class BfsAndDfs implements Serializable {
         return visited;
     }
     
+    /**
+     * Recursive helper for DFS traversal.
+     * 
+     * @param vertex Current vertex being visited
+     * @param visitedSet Set of visited vertices
+     * @param visited List of vertices in visit order
+     */
     private void dfsHelper(int vertex, Set<Integer> visitedSet, List<Integer> visited) {
         visitedSet.add(vertex);
         visited.add(vertex);
@@ -154,10 +161,10 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Iki dugum arasinda yol var mi kontrol eder (BFS ile)
-     * @param from Baslangic dugumu
-     * @param to Hedef dugum
-     * @return true eger yol varsa
+     * Checks if there is a path between two vertices (using BFS)
+     * @param from Starting vertex
+     * @param to Target vertex
+     * @return true if path exists
      */
     public boolean hasPath(int from, int to) {
         if (!adjacencyList.containsKey(from) || !adjacencyList.containsKey(to)) {
@@ -189,10 +196,10 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Iki dugum arasindaki en kisa yolu bulur (BFS ile)
-     * @param from Baslangic dugumu
-     * @param to Hedef dugum
-     * @return Yol listesi (bos liste eger yol yoksa)
+     * Finds shortest path between two vertices (using BFS)
+     * @param from Starting vertex
+     * @param to Target vertex
+     * @return Path list (empty list if no path exists)
      */
     public List<Integer> shortestPath(int from, int to) {
         List<Integer> path = new ArrayList<>();
@@ -240,8 +247,8 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Topolojik siralama (DAG icin) - Gorev bagimliliklari icin
-     * @return Topolojik sirali dugum listesi
+     * Topological sorting (for DAG) - For task dependencies
+     * @return Topologically sorted vertex list
      */
     public List<Integer> topologicalSort() {
         List<Integer> result = new ArrayList<>();
@@ -261,6 +268,13 @@ public class BfsAndDfs implements Serializable {
         return result;
     }
     
+    /**
+     * Recursive helper for topological sort.
+     * 
+     * @param vertex Current vertex
+     * @param visited Set of visited vertices
+     * @param stack Stack to store sorted order
+     */
     private void topologicalSortHelper(int vertex, Set<Integer> visited, Stack<Integer> stack) {
         visited.add(vertex);
         
@@ -274,8 +288,8 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Graf'ta dongu var mi kontrol eder (DFS ile)
-     * @return true eger dongu varsa
+     * Checks if graph has cycle (using DFS)
+     * @return true if cycle exists
      */
     public boolean hasCycle() {
         Set<Integer> visited = new HashSet<>();
@@ -290,6 +304,14 @@ public class BfsAndDfs implements Serializable {
         return false;
     }
     
+    /**
+     * Recursive helper for cycle detection.
+     * 
+     * @param vertex Current vertex
+     * @param visited Set of visited vertices
+     * @param recursionStack Stack to track current path
+     * @return true if cycle is found
+     */
     private boolean hasCycleHelper(int vertex, Set<Integer> visited, Set<Integer> recursionStack) {
         if (recursionStack.contains(vertex)) {
             return true;
@@ -313,10 +335,10 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Baglanti sayisini (seviye sayisini) hesaplar - BFS ile
-     * @param start Baslangic dugumu
-     * @param end Hedef dugum
-     * @return Seviye sayisi (-1 eger yol yoksa)
+     * Calculates connection count (level count) - using BFS
+     * @param start Starting vertex
+     * @param end Target vertex
+     * @return Level count (-1 if no path exists)
      */
     public int getLevel(int start, int end) {
         if (!adjacencyList.containsKey(start) || !adjacencyList.containsKey(end)) {
@@ -353,8 +375,8 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Tum bagli bilesenleri bulur (Yonsuz graf icin)
-     * @return Bagli bilesen listeleri
+     * Finds all connected components (for undirected graph)
+     * @return Connected component lists
      */
     public List<List<Integer>> getConnectedComponents() {
         List<List<Integer>> components = new ArrayList<>();
@@ -371,6 +393,13 @@ public class BfsAndDfs implements Serializable {
         return components;
     }
     
+    /**
+     * BFS helper for finding connected components.
+     * 
+     * @param start Starting vertex
+     * @param visited Set of visited vertices
+     * @param component List to store component vertices
+     */
     private void bfsComponent(int start, Set<Integer> visited, List<Integer> component) {
         Queue<Integer> queue = new LinkedList<>();
         queue.add(start);
@@ -390,16 +419,16 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Dugum sayisini dondurur
-     * @return Dugum sayisi
+     * Returns vertex count
+     * @return Vertex count
      */
     public int getVertexCount() {
         return vertexCount;
     }
     
     /**
-     * Kenar sayisini dondurur
-     * @return Kenar sayisi
+     * Returns edge count
+     * @return Edge count
      */
     public int getEdgeCount() {
         int count = 0;
@@ -410,9 +439,9 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Bir dugumun komsularini dondurur
-     * @param vertex Dugum
-     * @return Komsu listesi
+     * Returns neighbors of a vertex
+     * @param vertex Vertex
+     * @return Neighbor list
      */
     public List<Integer> getNeighbors(int vertex) {
         if (adjacencyList.containsKey(vertex)) {
@@ -422,7 +451,7 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Graf'i temizler
+     * Clears graph
      */
     public void clear() {
         adjacencyList.clear();
@@ -430,9 +459,9 @@ public class BfsAndDfs implements Serializable {
     }
     
     /**
-     * Dugum var mi kontrol eder
-     * @param vertex Kontrol edilecek dugum
-     * @return true eger dugum varsa
+     * Checks if vertex exists
+     * @param vertex Vertex to check
+     * @return true if vertex exists
      */
     public boolean containsVertex(int vertex) {
         return adjacencyList.containsKey(vertex);
@@ -441,7 +470,7 @@ public class BfsAndDfs implements Serializable {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Graf (").append(vertexCount).append(" dugum):\n");
+        sb.append("Graph (").append(vertexCount).append(" vertices):\n");
         for (Map.Entry<Integer, List<Integer>> entry : adjacencyList.entrySet()) {
             sb.append("  ").append(entry.getKey()).append(" -> ").append(entry.getValue()).append("\n");
         }

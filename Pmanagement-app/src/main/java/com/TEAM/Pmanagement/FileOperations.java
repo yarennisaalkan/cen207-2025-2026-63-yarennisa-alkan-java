@@ -5,8 +5,8 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Dosya islemleri sinifi - Binary dosya okuma/yazma, veri sikistirma ve
- * hizli arama teknikleri (Progressive Overflow, Linear Probing, Double Hashing).
+ * File operations class - Binary file read/write, data compression and
+ * fast search techniques (Progressive Overflow, Linear Probing, Double Hashing).
  */
 public class FileOperations implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -14,15 +14,15 @@ public class FileOperations implements Serializable {
     private String baseDirectory;
     
     /**
-     * Varsayilan dizinle FileOperations olusturur
+     * Creates FileOperations with default directory
      */
     public FileOperations() {
         this(".");
     }
     
     /**
-     * Belirtilen dizinle FileOperations olusturur
-     * @param baseDirectory Temel dizin
+     * Creates FileOperations with specified directory
+     * @param baseDirectory Base directory
      */
     public FileOperations(String baseDirectory) {
         this.baseDirectory = baseDirectory;
@@ -31,10 +31,10 @@ public class FileOperations implements Serializable {
     // ==================== BINARY FILE OPERATIONS ====================
     
     /**
-     * Nesneyi binary dosyaya yazar
-     * @param obj Yazilacak nesne
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Writes object to binary file
+     * @param obj Object to write
+     * @param filename File name
+     * @return true if successful
      */
     public boolean writeObject(Object obj, String filename) {
         try (ObjectOutputStream oos = new ObjectOutputStream(
@@ -42,40 +42,40 @@ public class FileOperations implements Serializable {
             oos.writeObject(obj);
             return true;
         } catch (IOException e) {
-            System.err.println("Yazma hatasi: " + e.getMessage());
+            System.err.println("Write error: " + e.getMessage());
             return false;
         }
     }
     
     /**
-     * Binary dosyadan nesne okur
-     * @param filename Dosya adi
-     * @return Okunan nesne (hata durumunda null)
+     * Reads object from binary file
+     * @param filename File name
+     * @return Read object (null on error)
      */
     public Object readObject(String filename) {
         try (ObjectInputStream ois = new ObjectInputStream(
                 new FileInputStream(getFullPath(filename)))) {
             return ois.readObject();
         } catch (IOException | ClassNotFoundException e) {
-            System.err.println("Okuma hatasi: " + e.getMessage());
+            System.err.println("Read error: " + e.getMessage());
             return null;
         }
     }
     
     /**
-     * Proje listesini dosyaya yazar
-     * @param projects Proje listesi
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Writes project list to file
+     * @param projects Project list
+     * @param filename File name
+     * @return true if successful
      */
     public boolean writeProjects(List<Project> projects, String filename) {
         return writeObject(projects, filename);
     }
     
     /**
-     * Dosyadan proje listesi okur
-     * @param filename Dosya adi
-     * @return Proje listesi
+     * Reads project list from file
+     * @param filename File name
+     * @return Project list
      */
     @SuppressWarnings("unchecked")
     public List<Project> readProjects(String filename) {
@@ -87,19 +87,19 @@ public class FileOperations implements Serializable {
     }
     
     /**
-     * Kullanici listesini dosyaya yazar
-     * @param users Kullanici listesi
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Writes user list to file
+     * @param users User list
+     * @param filename File name
+     * @return true if successful
      */
     public boolean writeUsers(List<User> users, String filename) {
         return writeObject(users, filename);
     }
     
     /**
-     * Dosyadan kullanici listesi okur
-     * @param filename Dosya adi
-     * @return Kullanici listesi
+     * Reads user list from file
+     * @param filename File name
+     * @return User list
      */
     @SuppressWarnings("unchecked")
     public List<User> readUsers(String filename) {
@@ -113,61 +113,61 @@ public class FileOperations implements Serializable {
     // ==================== TEXT FILE OPERATIONS ====================
     
     /**
-     * Metni dosyaya yazar
-     * @param content Icerik
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Writes text to file
+     * @param content Content
+     * @param filename File name
+     * @return true if successful
      */
     public boolean writeText(String content, String filename) {
         try {
             Files.write(Paths.get(getFullPath(filename)), content.getBytes());
             return true;
         } catch (IOException e) {
-            System.err.println("Yazma hatasi: " + e.getMessage());
+            System.err.println("Write error: " + e.getMessage());
             return false;
         }
     }
     
     /**
-     * Dosyadan metin okur
-     * @param filename Dosya adi
-     * @return Dosya icerigi
+     * Reads text from file
+     * @param filename File name
+     * @return File content
      */
     public String readText(String filename) {
         try {
             return new String(Files.readAllBytes(Paths.get(getFullPath(filename))));
         } catch (IOException e) {
-            System.err.println("Okuma hatasi: " + e.getMessage());
+            System.err.println("Read error: " + e.getMessage());
             return "";
         }
     }
     
     /**
-     * Satirlari dosyaya yazar
-     * @param lines Satirlar
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Writes lines to file
+     * @param lines Lines
+     * @param filename File name
+     * @return true if successful
      */
     public boolean writeLines(List<String> lines, String filename) {
         try {
             Files.write(Paths.get(getFullPath(filename)), lines);
             return true;
         } catch (IOException e) {
-            System.err.println("Yazma hatasi: " + e.getMessage());
+            System.err.println("Write error: " + e.getMessage());
             return false;
         }
     }
     
     /**
-     * Dosyadan satirlari okur
-     * @param filename Dosya adi
-     * @return Satir listesi
+     * Reads lines from file
+     * @param filename File name
+     * @return Line list
      */
     public List<String> readLines(String filename) {
         try {
             return Files.readAllLines(Paths.get(getFullPath(filename)));
         } catch (IOException e) {
-            System.err.println("Okuma hatasi: " + e.getMessage());
+            System.err.println("Read error: " + e.getMessage());
             return new ArrayList<>();
         }
     }
@@ -175,14 +175,14 @@ public class FileOperations implements Serializable {
     // ==================== CSV OPERATIONS ====================
     
     /**
-     * Projeleri CSV formatinda disa aktarir
-     * @param projects Proje listesi
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Exports projects to CSV format
+     * @param projects Project list
+     * @param filename File name
+     * @return true if successful
      */
     public boolean exportProjectsToCSV(List<Project> projects, String filename) {
         List<String> lines = new ArrayList<>();
-        lines.add("ID,Proje Adi,Aciklama,Gorev Sayisi");
+        lines.add("ID,Project Name,Description,Task Count");
         
         for (Project p : projects) {
             lines.add(String.format("%d,\"%s\",\"%s\",%d",
@@ -196,14 +196,14 @@ public class FileOperations implements Serializable {
     }
     
     /**
-     * Gorevleri CSV formatinda disa aktarir
-     * @param tasks Gorev listesi
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Exports tasks to CSV format
+     * @param tasks Task list
+     * @param filename File name
+     * @return true if successful
      */
     public boolean exportTasksToCSV(DoublyLinkedList<Task> tasks, String filename) {
         List<String> lines = new ArrayList<>();
-        lines.add("ID,Gorev Adi,Durum,Atanan Kullanici");
+        lines.add("ID,Task Name,Status,Assigned User");
         
         for (Task t : tasks) {
             String userName = t.getAssignedUser() != null ? t.getAssignedUser().getUsername() : "";
@@ -220,32 +220,32 @@ public class FileOperations implements Serializable {
     // ==================== FILE UTILITY METHODS ====================
     
     /**
-     * Dosyanin var olup olmadigini kontrol eder
-     * @param filename Dosya adi
-     * @return true eger dosya varsa
+     * Checks if file exists
+     * @param filename File name
+     * @return true if file exists
      */
     public boolean fileExists(String filename) {
         return Files.exists(Paths.get(getFullPath(filename)));
     }
     
     /**
-     * Dosyayi siler
-     * @param filename Dosya adi
-     * @return true eger basarili ise
+     * Deletes file
+     * @param filename File name
+     * @return true if successful
      */
     public boolean deleteFile(String filename) {
         try {
             return Files.deleteIfExists(Paths.get(getFullPath(filename)));
         } catch (IOException e) {
-            System.err.println("Silme hatasi: " + e.getMessage());
+            System.err.println("Delete error: " + e.getMessage());
             return false;
         }
     }
     
     /**
-     * Dosya boyutunu dondurur
-     * @param filename Dosya adi
-     * @return Dosya boyutu (byte)
+     * Returns file size
+     * @param filename File name
+     * @return File size (bytes)
      */
     public long getFileSize(String filename) {
         try {
@@ -256,24 +256,24 @@ public class FileOperations implements Serializable {
     }
     
     /**
-     * Dizin olusturur
-     * @param dirName Dizin adi
-     * @return true eger basarili ise
+     * Creates directory
+     * @param dirName Directory name
+     * @return true if successful
      */
     public boolean createDirectory(String dirName) {
         try {
             Files.createDirectories(Paths.get(getFullPath(dirName)));
             return true;
         } catch (IOException e) {
-            System.err.println("Dizin olusturma hatasi: " + e.getMessage());
+            System.err.println("Directory creation error: " + e.getMessage());
             return false;
         }
     }
     
     /**
-     * Dizindeki dosyalari listeler
-     * @param dirName Dizin adi
-     * @return Dosya adlari listesi
+     * Lists files in directory
+     * @param dirName Directory name
+     * @return List of file names
      */
     public List<String> listFiles(String dirName) {
         List<String> files = new ArrayList<>();
@@ -281,16 +281,16 @@ public class FileOperations implements Serializable {
             Files.list(Paths.get(getFullPath(dirName)))
                     .forEach(path -> files.add(path.getFileName().toString()));
         } catch (IOException e) {
-            System.err.println("Listeleme hatasi: " + e.getMessage());
+            System.err.println("Listing error: " + e.getMessage());
         }
         return files;
     }
     
     /**
-     * Dosyayi kopyalar
-     * @param source Kaynak dosya
-     * @param destination Hedef dosya
-     * @return true eger basarili ise
+     * Copies file
+     * @param source Source file
+     * @param destination Destination file
+     * @return true if successful
      */
     public boolean copyFile(String source, String destination) {
         try {
@@ -299,16 +299,16 @@ public class FileOperations implements Serializable {
                     StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException e) {
-            System.err.println("Kopyalama hatasi: " + e.getMessage());
+            System.err.println("Copy error: " + e.getMessage());
             return false;
         }
     }
     
     /**
-     * Dosyayi tasir
-     * @param source Kaynak dosya
-     * @param destination Hedef dosya
-     * @return true eger basarili ise
+     * Moves file
+     * @param source Source file
+     * @param destination Destination file
+     * @return true if successful
      */
     public boolean moveFile(String source, String destination) {
         try {
@@ -317,32 +317,32 @@ public class FileOperations implements Serializable {
                     StandardCopyOption.REPLACE_EXISTING);
             return true;
         } catch (IOException e) {
-            System.err.println("Tasima hatasi: " + e.getMessage());
+            System.err.println("Move error: " + e.getMessage());
             return false;
         }
     }
     
     /**
-     * Tam dosya yolunu dondurur
+     * Returns full file path
      */
     private String getFullPath(String filename) {
         if (filename.startsWith("/") || filename.contains(":")) {
-            return filename; // Zaten tam yol
+            return filename; // Already full path
         }
         return baseDirectory + File.separator + filename;
     }
     
     /**
-     * Temel dizini dondurur
-     * @return Temel dizin
+     * Returns base directory
+     * @return Base directory
      */
     public String getBaseDirectory() {
         return baseDirectory;
     }
     
     /**
-     * Temel dizini ayarlar
-     * @param baseDirectory Yeni temel dizin
+     * Sets base directory
+     * @param baseDirectory New base directory
      */
     public void setBaseDirectory(String baseDirectory) {
         this.baseDirectory = baseDirectory;
@@ -351,8 +351,8 @@ public class FileOperations implements Serializable {
     // ==================== FILE INDEX WITH PROGRESSIVE OVERFLOW ====================
     
     /**
-     * Progressive Overflow ile dosya indeksleme sinifi.
-     * Hizli arama ve cakisma cozumu icin kullanilir.
+     * File indexing class with Progressive Overflow.
+     * Used for fast search and collision resolution.
      */
     public static class FileIndex implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -373,49 +373,54 @@ public class FileOperations implements Serializable {
             this.overflowUsed = 0;
         }
         
+        /**
+         * Calculates hash index for a key.
+         * @param key Key string
+         * @return Hash index
+         */
         private int hash(String key) {
             return Math.abs(key.hashCode()) % primarySize;
         }
         
         /**
-         * Anahtari indekse ekler
-         * @param key Anahtar
-         * @return true eger basarili ise
+         * Inserts key into index
+         * @param key Key
+         * @return true if successful
          */
         public boolean insert(String key) {
             int index = hash(key);
             
-            // Birincil alanda bos yer ara
+            // Search for empty space in primary area
             if (primaryArea[index] == null) {
                 primaryArea[index] = key;
                 primaryUsed++;
                 return true;
             }
             
-            // Overflow alanina ekle
+            // Add to overflow area
             if (overflowUsed < overflowSize) {
                 overflowArea[overflowUsed] = key;
                 overflowUsed++;
                 return true;
             }
             
-            return false; // Her iki alan da dolu
+            return false; // Both areas are full
         }
         
         /**
-         * Anahtari arar
-         * @param key Anahtar
-         * @return Bulundugu indeks (-1 eger bulunamazsa)
+         * Searches for key
+         * @param key Key
+         * @return Index where found (-1 if not found)
          */
         public int search(String key) {
             int index = hash(key);
             
-            // Birincil alanda ara
+            // Search in primary area
             if (primaryArea[index] != null && primaryArea[index].equals(key)) {
                 return index;
             }
             
-            // Overflow alaninda ara
+            // Search in overflow area
             for (int i = 0; i < overflowUsed; i++) {
                 if (overflowArea[i] != null && overflowArea[i].equals(key)) {
                     return primarySize + i;
@@ -426,9 +431,9 @@ public class FileOperations implements Serializable {
         }
         
         /**
-         * Anahtari siler
-         * @param key Anahtar
-         * @return true eger basarili ise
+         * Deletes key
+         * @param key Key
+         * @return true if successful
          */
         public boolean delete(String key) {
             int index = hash(key);
@@ -450,24 +455,24 @@ public class FileOperations implements Serializable {
         }
         
         /**
-         * Birincil alan doluluk orani
-         * @return Doluluk orani
+         * Primary area load factor
+         * @return Load factor
          */
         public double getPrimaryLoadFactor() {
             return (double) primaryUsed / primarySize;
         }
         
         /**
-         * Overflow kullanim orani
-         * @return Kullanim orani
+         * Overflow usage ratio
+         * @return Usage ratio
          */
         public double getOverflowUsage() {
             return (double) overflowUsed / overflowSize;
         }
         
         /**
-         * Toplam kayit sayisi
-         * @return Kayit sayisi
+         * Total record count
+         * @return Record count
          */
         public int getTotalRecords() {
             return primaryUsed + overflowUsed;
@@ -477,7 +482,7 @@ public class FileOperations implements Serializable {
     // ==================== LINEAR QUOTIENT HASHING ====================
     
     /**
-     * Linear Quotient hashing ile dosya indeksleme.
+     * File indexing with Linear Quotient hashing.
      */
     public static class LinearQuotientIndex implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -498,6 +503,11 @@ public class FileOperations implements Serializable {
             return n;
         }
         
+        /**
+         * Checks if a number is prime.
+         * @param n Number to check
+         * @return true if prime
+         */
         private boolean isPrime(int n) {
             if (n < 2) return false;
             if (n == 2) return true;
@@ -512,19 +522,29 @@ public class FileOperations implements Serializable {
             return Math.abs(key.hashCode()) % size;
         }
         
+        /**
+         * Calculates secondary hash (quotient) for linear quotient hashing.
+         * @param key Key string
+         * @return Step size (quotient)
+         */
         private int quotient(String key) {
             int q = Math.abs(key.hashCode()) / size;
-            return q == 0 ? 1 : q; // 0 olamaz
+            return q == 0 ? 1 : q; // Cannot be 0
         }
         
+        /**
+         * Inserts a key into the index using Linear Quotient Hashing.
+         * @param key Key to insert
+         * @return true if successful, false if full
+         */
         public boolean insert(String key) {
-            if (used >= size * 0.8) return false; // %80 doluluk limiti
+            if (used >= size * 0.8) return false; // 80% fullness limit
             
             int index = hash(key);
             int step = quotient(key);
             
             while (table[index] != null) {
-                if (table[index].equals(key)) return true; // Zaten var
+                if (table[index].equals(key)) return true; // Already exists
                 index = (index + step) % size;
             }
             
@@ -533,6 +553,11 @@ public class FileOperations implements Serializable {
             return true;
         }
         
+        /**
+         * Searches for a key in the index.
+         * @param key Key to search
+         * @return Index if found, -1 otherwise
+         */
         public int search(String key) {
             int index = hash(key);
             int step = quotient(key);
@@ -547,6 +572,11 @@ public class FileOperations implements Serializable {
             return -1;
         }
         
+        /**
+         * Deletes a key from the index.
+         * @param key Key to delete
+         * @return true if successful
+         */
         public boolean delete(String key) {
             int index = search(key);
             if (index != -1) {
@@ -565,7 +595,7 @@ public class FileOperations implements Serializable {
     // ==================== BRENT'S METHOD ====================
     
     /**
-     * Brent's Method ile hashing - cakisma durumunda mevcut elemani tasir.
+     * Hashing with Brent's Method - moves existing element in case of collision.
      */
     public static class BrentHashIndex implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -584,10 +614,22 @@ public class FileOperations implements Serializable {
             return Math.abs(key.hashCode()) % size;
         }
         
+        /**
+         * Secondary hash function for Brent's method step calculation.
+         * @param key Key string
+         * @return Step size
+         */
         private int hash2(String key) {
             return 1 + (Math.abs(key.hashCode()) % (size - 1));
         }
         
+        /**
+         * Inserts a key using Brent's Method optimization.
+         * Moves existing elements if it reduces total probe length.
+         * 
+         * @param key Key to insert
+         * @return true if successful
+         */
         public boolean insert(String key) {
             if (used >= size * 0.8) return false;
             
@@ -600,20 +642,20 @@ public class FileOperations implements Serializable {
                 return true;
             }
             
-            // Brent's optimization: mevcut elemani tasimak daha mi iyi?
+            // Brent's optimization: is it better to move existing element?
             String existingKey = table[index];
             int existingStep = hash2(existingKey);
             int newPos = (index + step) % size;
             int existingNewPos = (index + existingStep) % size;
             
-            // Yeni eleman icin daha iyi pozisyon varsa
+            // If there's a better position for new element
             if (table[newPos] == null) {
                 table[newPos] = key;
                 used++;
                 return true;
             }
             
-            // Mevcut elemani tasimak daha iyiyse
+            // If it's better to move existing element
             if (table[existingNewPos] == null) {
                 table[existingNewPos] = existingKey;
                 table[index] = key;
@@ -632,6 +674,11 @@ public class FileOperations implements Serializable {
             return true;
         }
         
+        /**
+         * Searches for a key in the Brent's Hash Index.
+         * @param key Key to search
+         * @return Index if found, -1 otherwise
+         */
         public int search(String key) {
             int index = hash(key);
             int step = hash2(key);
@@ -646,6 +693,11 @@ public class FileOperations implements Serializable {
             return -1;
         }
         
+        /**
+         * Deletes a key from the Brent's Hash Index.
+         * @param key Key to delete
+         * @return true if successful
+         */
         public boolean delete(String key) {
             int index = search(key);
             if (index != -1) {

@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sparse Matrix (Seyrek Matris) implementasyonu.
- * Cok sayida sifir deger iceren matrislerde bellek tasarrufu saglar.
- * Gorev-Kullanici atama matrisi veya harita/grid uygulamalari icin uygundur.
+ * Sparse Matrix implementation.
+ * Provides memory savings for matrices containing many zero values.
+ * Suitable for task-user assignment matrices or map/grid applications.
  * 
- * @param <T> Matris eleman tipi
+ * @param <T> Matrix element type
  */
 public class SparseMatrix<T> implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -23,23 +23,23 @@ public class SparseMatrix<T> implements Serializable {
     private int nonZeroCount;
     
     /**
-     * Belirtilen boyutta seyrek matris olusturur
-     * @param rows Satir sayisi
-     * @param cols Sutun sayisi
+     * Creates sparse matrix with specified size
+     * @param rows Number of rows
+     * @param cols Number of columns
      */
     public SparseMatrix(int rows, int cols) {
         this(rows, cols, null);
     }
     
     /**
-     * Belirtilen boyutta ve varsayilan degerle seyrek matris olusturur
-     * @param rows Satir sayisi
-     * @param cols Sutun sayisi
-     * @param defaultValue Varsayilan deger
+     * Creates sparse matrix with specified size and default value
+     * @param rows Number of rows
+     * @param cols Number of columns
+     * @param defaultValue Default value
      */
     public SparseMatrix(int rows, int cols, T defaultValue) {
         if (rows <= 0 || cols <= 0) {
-            throw new IllegalArgumentException("Boyutlar pozitif olmali!");
+            throw new IllegalArgumentException("Dimensions must be positive!");
         }
         this.rows = rows;
         this.cols = cols;
@@ -49,35 +49,48 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Koordinattan tekil indeks hesaplar
+     * Calculates single index from coordinates
+     */
+    /**
+     * Calculates single index from coordinates.
+     * Maps 2D coordinates to 1D index.
+     * @param row Row index
+     * @param col Column index
+     * @return 1D index
      */
     private long getIndex(int row, int col) {
         return (long) row * cols + col;
     }
     
     /**
-     * Indeks gecerli mi kontrol eder
+     * Validates if index is valid
+     */
+    /**
+     * Validates if index is within bounds.
+     * @param row Row index
+     * @param col Column index
+     * @throws IndexOutOfBoundsException if index is invalid
      */
     private void validateIndex(int row, int col) {
         if (row < 0 || row >= rows || col < 0 || col >= cols) {
             throw new IndexOutOfBoundsException(
-                String.format("Gecersiz indeks: (%d, %d), Matris boyutu: %dx%d", row, col, rows, cols)
+                String.format("Invalid index: (%d, %d), Matrix size: %dx%d", row, col, rows, cols)
             );
         }
     }
     
     /**
-     * Matrise deger ekler/gunceller
-     * @param row Satir indeksi
-     * @param col Sutun indeksi
-     * @param value Deger
+     * Adds/updates value in matrix
+     * @param row Row index
+     * @param col Column index
+     * @param value Value
      */
     public void set(int row, int col, T value) {
         validateIndex(row, col);
         long index = getIndex(row, col);
         
         if (value == null || value.equals(defaultValue)) {
-            // Varsayilan deger ise kaldir
+            // Remove if default value
             if (elements.containsKey(index)) {
                 elements.remove(index);
                 nonZeroCount--;
@@ -91,10 +104,10 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Belirtilen pozisyondaki degeri alir
-     * @param row Satir indeksi
-     * @param col Sutun indeksi
-     * @return Deger (yoksa varsayilan deger)
+     * Gets value at specified position
+     * @param row Row index
+     * @param col Column index
+     * @return Value (default value if not exists)
      */
     public T get(int row, int col) {
         validateIndex(row, col);
@@ -103,10 +116,10 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Belirtilen pozisyondaki degeri siler
-     * @param row Satir indeksi
-     * @param col Sutun indeksi
-     * @return Silinen deger
+     * Removes value at specified position
+     * @param row Row index
+     * @param col Column index
+     * @return Removed value
      */
     public T remove(int row, int col) {
         validateIndex(row, col);
@@ -119,10 +132,10 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Pozisyonda deger var mi kontrol eder
-     * @param row Satir indeksi
-     * @param col Sutun indeksi
-     * @return true eger varsayilan olmayan deger varsa
+     * Checks if value exists at position
+     * @param row Row index
+     * @param col Column index
+     * @return true if non-default value exists
      */
     public boolean contains(int row, int col) {
         validateIndex(row, col);
@@ -130,16 +143,16 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Sifir olmayan eleman sayisini dondurur
-     * @return Non-zero eleman sayisi
+     * Returns number of non-zero elements
+     * @return Non-zero element count
      */
     public int getNonZeroCount() {
         return nonZeroCount;
     }
     
     /**
-     * Matrisin seyreklik oranini hesaplar
-     * @return Seyreklik orani (0-1 arasi)
+     * Calculates matrix sparsity ratio
+     * @return Sparsity ratio (0-1 range)
      */
     public double getSparsity() {
         long totalElements = (long) rows * cols;
@@ -147,29 +160,29 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Satir sayisini dondurur
-     * @return Satir sayisi
+     * Returns number of rows
+     * @return Number of rows
      */
     public int getRows() {
         return rows;
     }
     
     /**
-     * Sutun sayisini dondurur
-     * @return Sutun sayisi
+     * Returns number of columns
+     * @return Number of columns
      */
     public int getCols() {
         return cols;
     }
     
     /**
-     * Belirli bir satirdaki tum sifir olmayan degerleri alir
-     * @param row Satir indeksi
-     * @return (Sutun, Deger) cifti listesi
+     * Gets all non-zero values in a specific row
+     * @param row Row index
+     * @return List of (Column, Value) pairs
      */
     public List<Map.Entry<Integer, T>> getRow(int row) {
         if (row < 0 || row >= rows) {
-            throw new IndexOutOfBoundsException("Gecersiz satir: " + row);
+            throw new IndexOutOfBoundsException("Invalid row: " + row);
         }
         
         List<Map.Entry<Integer, T>> result = new ArrayList<>();
@@ -191,13 +204,13 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Belirli bir sutundaki tum sifir olmayan degerleri alir
-     * @param col Sutun indeksi
-     * @return (Satir, Deger) cifti listesi
+     * Gets all non-zero values in a specific column
+     * @param col Column index
+     * @return List of (Row, Value) pairs
      */
     public List<Map.Entry<Integer, T>> getColumn(int col) {
         if (col < 0 || col >= cols) {
-            throw new IndexOutOfBoundsException("Gecersiz sutun: " + col);
+            throw new IndexOutOfBoundsException("Invalid column: " + col);
         }
         
         List<Map.Entry<Integer, T>> result = new ArrayList<>();
@@ -219,8 +232,8 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Matrisin transpozesini alir
-     * @return Transpoze matris
+     * Gets matrix transpose
+     * @return Transpose matrix
      */
     public SparseMatrix<T> transpose() {
         SparseMatrix<T> result = new SparseMatrix<>(cols, rows, defaultValue);
@@ -236,7 +249,7 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Matrisi temizler
+     * Clears the matrix
      */
     public void clear() {
         elements.clear();
@@ -244,16 +257,16 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Matris bos mu kontrol eder
-     * @return true eger matris bos ise
+     * Checks if matrix is empty
+     * @return true if matrix is empty
      */
     public boolean isEmpty() {
         return nonZeroCount == 0;
     }
     
     /**
-     * Tum sifir olmayan elemanlari liste olarak dondurur
-     * @return (Satir, Sutun, Deger) uclusu listesi
+     * Returns all non-zero elements as list
+     * @return List of (Row, Column, Value) triplets
      */
     public List<int[]> getNonZeroElements() {
         List<int[]> result = new ArrayList<>();
@@ -269,25 +282,25 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Bellek kullanimini byte olarak tahmin eder
-     * @return Tahmini bellek kullanimi
+     * Estimates memory usage in bytes
+     * @return Estimated memory usage
      */
     public long estimateMemoryUsage() {
-        // HashMap overhead + her entry icin Long key (8 byte) + Object reference
-        return 40 + (long) nonZeroCount * 40; // Yaklaşık deger
+        // HashMap overhead + Long key (8 bytes) + Object reference for each entry
+        return 40 + (long) nonZeroCount * 40; // Approximate value
     }
     
     /**
-     * Tam (dense) matris olarak bellek kullanimini hesaplar
-     * @return Dense matris bellek kullanimi
+     * Calculates memory usage as full (dense) matrix
+     * @return Dense matrix memory usage
      */
     public long denseMemoryUsage() {
-        return (long) rows * cols * 8; // Object reference boyutu
+        return (long) rows * cols * 8; // Object reference size
     }
     
     /**
-     * Matrisin kopyasini olusturur
-     * @return Kopya matris
+     * Creates copy of matrix
+     * @return Copy matrix
      */
     public SparseMatrix<T> copy() {
         SparseMatrix<T> result = new SparseMatrix<>(rows, cols, defaultValue);
@@ -297,14 +310,17 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Iki matrisin toplamini hesaplar (Integer tipi icin)
-     * @param other Diger matris
-     * @return Toplam matrisi
+     * Calculates sum of two matrices (for Integer type)
+     * @param other Other matrix
+     * @return Sum matrix
      */
     @SuppressWarnings("unchecked")
     public SparseMatrix<T> add(SparseMatrix<T> other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Matrix cannot be null");
+        }
         if (this.rows != other.rows || this.cols != other.cols) {
-            throw new IllegalArgumentException("Matris boyutlari eslesmiyor!");
+            throw new IllegalArgumentException("Matrices must have same dimensions");
         }
         
         SparseMatrix<T> result = this.copy();
@@ -317,7 +333,7 @@ public class SparseMatrix<T> implements Serializable {
             T currentValue = result.elements.get(index);
             T otherValue = entry.getValue();
             
-            // Integer toplama
+            // Integer addition
             if (currentValue instanceof Integer && otherValue instanceof Integer) {
                 Integer sum = (Integer) currentValue + (Integer) otherValue;
                 result.set(row, col, (T) sum);
@@ -330,8 +346,8 @@ public class SparseMatrix<T> implements Serializable {
     }
     
     /**
-     * Matrisin string temsilini dondurur (kucuk matrisler icin)
-     * @return Matris gosterimi
+     * Returns string representation of matrix (for small matrices)
+     * @return Matrix representation
      */
     public String toFullString() {
         StringBuilder sb = new StringBuilder();
@@ -348,7 +364,7 @@ public class SparseMatrix<T> implements Serializable {
                 sb.append("\n");
             }
         } else {
-            sb.append("(Matris cok buyuk, tam gosterim yapilmiyor)\n");
+            sb.append("(Matrix too large, full display not performed)\n");
         }
         
         return sb.toString();
@@ -363,8 +379,8 @@ public class SparseMatrix<T> implements Serializable {
     // ==================== TASK-USER ASSIGNMENT MATRIX ====================
     
     /**
-     * Gorev-Kullanici atama matrisi icin ozel sinif.
-     * Hangi kullanicinin hangi gorevlere atandigini verimli sekilde takip eder.
+     * Special class for Task-User assignment matrix.
+     * Efficiently tracks which user is assigned to which tasks.
      */
     public static class TaskUserMatrix implements Serializable {
         private static final long serialVersionUID = 1L;
@@ -384,9 +400,9 @@ public class SparseMatrix<T> implements Serializable {
         }
         
         /**
-         * Gorev ekler
-         * @param taskId Gorev ID
-         * @param taskName Gorev adi
+         * Adds task
+         * @param taskId Task ID
+         * @param taskName Task name
          */
         public void addTask(int taskId, String taskName) {
             taskIdToName.put(taskId, taskName);
@@ -394,9 +410,9 @@ public class SparseMatrix<T> implements Serializable {
         }
         
         /**
-         * Kullanici ekler
-         * @param userId Kullanici ID
-         * @param userName Kullanici adi
+         * Adds user
+         * @param userId User ID
+         * @param userName User name
          */
         public void addUser(int userId, String userName) {
             userIdToName.put(userId, userName);
@@ -404,28 +420,28 @@ public class SparseMatrix<T> implements Serializable {
         }
         
         /**
-         * Kullaniciyi goreve atar
-         * @param taskId Gorev ID
-         * @param userId Kullanici ID
+         * Assigns user to task
+         * @param taskId Task ID
+         * @param userId User ID
          */
         public void assignTask(int taskId, int userId) {
             matrix.set(taskId, userId, 1);
         }
         
         /**
-         * Atama iptal eder
-         * @param taskId Gorev ID
-         * @param userId Kullanici ID
+         * Cancels assignment
+         * @param taskId Task ID
+         * @param userId User ID
          */
         public void unassignTask(int taskId, int userId) {
             matrix.set(taskId, userId, 0);
         }
         
         /**
-         * Kullanici goreve atanmis mi kontrol eder
-         * @param taskId Gorev ID
-         * @param userId Kullanici ID
-         * @return true eger atanmissa
+         * Checks if user is assigned to task
+         * @param taskId Task ID
+         * @param userId User ID
+         * @return true if assigned
          */
         public boolean isAssigned(int taskId, int userId) {
             Integer value = matrix.get(taskId, userId);
@@ -433,9 +449,9 @@ public class SparseMatrix<T> implements Serializable {
         }
         
         /**
-         * Kullanicinin atandigi gorev sayisini dondurur
-         * @param userId Kullanici ID
-         * @return Gorev sayisi
+         * Returns the number of tasks assigned to the user
+         * @param userId User ID
+         * @return Task count
          */
         public int getTaskCountForUser(int userId) {
             int count = 0;
@@ -448,9 +464,9 @@ public class SparseMatrix<T> implements Serializable {
         }
         
         /**
-         * Goreve atanan kullanici sayisini dondurur
-         * @param taskId Gorev ID
-         * @return Kullanici sayisi
+         * Returns the number of users assigned to the task
+         * @param taskId Task ID
+         * @return User count
          */
         public int getUserCountForTask(int taskId) {
             int count = 0;
@@ -463,24 +479,24 @@ public class SparseMatrix<T> implements Serializable {
         }
         
         /**
-         * Toplam atama sayisini dondurur
-         * @return Atama sayisi
+         * Returns total assignment count
+         * @return Assignment count
          */
         public int getTotalAssignments() {
             return matrix.getNonZeroCount();
         }
         
         /**
-         * Gorev sayisi
-         * @return Gorev sayisi
+         * Task count
+         * @return Task count
          */
         public int getTaskCount() {
             return taskCount;
         }
         
         /**
-         * Kullanici sayisi
-         * @return Kullanici sayisi
+         * User count
+         * @return User count
          */
         public int getUserCount() {
             return userCount;

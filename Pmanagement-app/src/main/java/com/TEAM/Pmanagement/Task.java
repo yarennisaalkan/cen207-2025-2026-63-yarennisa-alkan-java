@@ -4,62 +4,126 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a task within a project.
+ * Tasks have status, can be assigned to users, and may depend on other tasks.
+ * Used in conjunction with SCC algorithm for cycle detection in dependencies.
+ * 
+ * @author TEAM
+ * @version 1.0
+ * @since 2025
+ * @see Project
+ * @see SccAlgorithm
+ */
 public class Task implements Serializable {
+    /** Serialization version UID for binary file compatibility */
     private static final long serialVersionUID = 1L;
 
+    /** Unique identifier for this task */
     private int id;
-    private String name;
-    private String status;     // "Beklemede", "Yapiliyor", "Tamamlandi"
-    private User assignedUser; // Gorev kime ait?
     
-    // --- SCC (DONGU BULMA) ALGORITMASI ICIN GEREKLI ---
-    // Bu gorevin baslamasi icin hangi gorevlerin bitmesi gerekiyor?
-    // Burada gorevlerin ID numaralarini tutuyoruz.
+    /** The name/title of this task */
+    private String name;
+    
+    /** Current status of this task: "Pending", "In Progress", or "Completed" */
+    private String status;
+    
+    /** The user this task is assigned to, or null if unassigned */
+    private User assignedUser;
+    
+    /** List of task IDs that must be completed before this task can start */
     private List<Integer> dependencies; 
 
+    /**
+     * Constructs a new Task with the specified ID and name.
+     * Default status is "Pending" and no user is assigned.
+     * 
+     * @param id Unique identifier for this task
+     * @param name The name/title of the task
+     */
     public Task(int id, String name) {
         this.id = id;
         this.name = name;
-        this.status = "Beklemede"; // Varsayilan durum
-        this.assignedUser = null;  // Baslangicta kimseye atanmamis
-        this.dependencies = new ArrayList<>(); // Bagimlilik listesini baslat
+        this.status = "Pending";
+        this.assignedUser = null;
+        this.dependencies = new ArrayList<>();
     }
 
-    // --- YONETIM METOTLARI ---
-
-    // Baska bir gorevi buna bagimlilik olarak ekle
+    /**
+     * Adds a dependency to this task.
+     * The specified task must be completed before this task can start.
+     * Duplicate dependencies are ignored.
+     * 
+     * @param taskId The ID of the task this task depends on
+     */
     public void addDependency(int taskId) {
-        // Ayni gorevi iki kere eklememek icin kontrol
         if (!dependencies.contains(taskId)) {
             dependencies.add(taskId);
         }
     }
 
-    // Gorevi bir kullaniciya ata
+    /**
+     * Assigns this task to a user.
+     * 
+     * @param user The user to assign this task to
+     */
     public void assignTo(User user) {
         this.assignedUser = user;
     }
 
-    // Durumu guncelle
+    /**
+     * Updates the status of this task.
+     * 
+     * @param status The new status ("Pending", "In Progress", or "Completed")
+     */
     public void setStatus(String status) {
         this.status = status;
     }
 
-    // --- GETTER METOTLARI (VERI OKUMA) ---
-
+    /**
+     * Gets the name of this task.
+     * 
+     * @return The task name string
+     */
     public String getName() { return name; }
+    
+    /**
+     * Gets the current status of this task.
+     * 
+     * @return The status string
+     */
     public String getStatus() { return status; }
+    
+    /**
+     * Gets the user this task is assigned to.
+     * 
+     * @return The assigned User, or null if unassigned
+     */
     public User getAssignedUser() { return assignedUser; }
+    
+    /**
+     * Gets the unique identifier of this task.
+     * 
+     * @return The task ID
+     */
     public int getId() { return id; }
+    
+    /**
+     * Gets the list of task IDs this task depends on.
+     * 
+     * @return List of dependency task IDs
+     */
     public List<Integer> getDependencies() { return dependencies; }
 
-    // --- YAZDIRMA METODU ---
-    
+    /**
+     * Returns a string representation of this task.
+     * 
+     * @return A formatted string showing task details
+     */
     @Override
     public String toString() {
-        String userStr = (assignedUser != null) ? assignedUser.getUsername() : "Atanmadi";
-        // Bagimliliklari da yazdiralim ki gorelim
-        return String.format("[ID: %d] %-15s | Durum: %-10s | Kime: %-10s | Bagli Oldugu ID'ler: %s",
+        String userStr = (assignedUser != null) ? assignedUser.getUsername() : "Not Assigned";
+        return String.format("[ID: %d] %-15s | Status: %-10s | Assigned To: %-10s | Dependent On IDs: %s",
                 id, name, status, userStr, dependencies.toString());
     }
 }

@@ -4,8 +4,8 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * Huffman Kodlama Algoritmasi - Kayipsiz veri sikistirma.
- * Proje verilerini sikistirmak ve acmak icin kullanilir.
+ * Huffman Coding Algorithm - Lossless data compression.
+ * Used to compress and decompress project data.
  */
 public class HuffmanCoding implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -15,7 +15,7 @@ public class HuffmanCoding implements Serializable {
     private Map<String, Character> reverseHuffmanCodes;
     
     /**
-     * Huffman agaci dugumu
+     * Huffman tree node
      */
     public static class HuffmanNode implements Comparable<HuffmanNode>, Serializable {
         private static final long serialVersionUID = 1L;
@@ -25,6 +25,11 @@ public class HuffmanCoding implements Serializable {
         HuffmanNode left;
         HuffmanNode right;
         
+        /**
+         * Huffman Node with character and frequency.
+         * @param character Character
+         * @param frequency Frequency count
+         */
         public HuffmanNode(char character, int frequency) {
             this.character = character;
             this.frequency = frequency;
@@ -32,6 +37,12 @@ public class HuffmanCoding implements Serializable {
             this.right = null;
         }
         
+        /**
+         * Internal Huffman Node (for merging).
+         * @param frequency Combined frequency
+         * @param left Left child
+         * @param right Right child
+         */
         public HuffmanNode(int frequency, HuffmanNode left, HuffmanNode right) {
             this.character = '\0';
             this.frequency = frequency;
@@ -48,23 +59,26 @@ public class HuffmanCoding implements Serializable {
             return Integer.compare(this.frequency, other.frequency);
         }
         
-        // Getter metotlari
+        // Getter methods
         public char getCharacter() { return character; }
         public int getFrequency() { return frequency; }
         public HuffmanNode getLeft() { return left; }
         public HuffmanNode getRight() { return right; }
     }
     
+    /**
+     * Initializes Huffman Coding maps.
+     */
     public HuffmanCoding() {
         this.huffmanCodes = new HashMap<>();
         this.reverseHuffmanCodes = new HashMap<>();
     }
     
     /**
-     * Metindeki karakter frekanslarini hesaplar.
+     * Calculates character frequencies in text.
      * 
-     * @param text Analiz edilecek metin
-     * @return Karakter-frekans haritasi
+     * @param text Text to analyze
+     * @return Character-frequency map
      */
     public Map<Character, Integer> calculateFrequency(String text) {
         Map<Character, Integer> frequency = new HashMap<>();
@@ -81,30 +95,30 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Huffman agacini olusturur.
+     * Builds Huffman tree.
      * 
-     * @param frequency Karakter frekanslari
-     * @return Agacin kok dugumu
+     * @param frequency Character frequencies
+     * @return Root node of the tree
      */
     public HuffmanNode buildHuffmanTree(Map<Character, Integer> frequency) {
         if (frequency == null || frequency.isEmpty()) {
             return null;
         }
         
-        // Min-heap (Priority Queue) olustur
+        // Create min-heap (Priority Queue)
         PriorityQueue<HuffmanNode> pq = new PriorityQueue<>();
         
-        // Her karakter icin yaprak dugum olustur
+        // Create leaf node for each character
         for (Map.Entry<Character, Integer> entry : frequency.entrySet()) {
             pq.add(new HuffmanNode(entry.getKey(), entry.getValue()));
         }
         
-        // Tek dugum kalana kadar birlestir
+        // Merge until one node remains
         while (pq.size() > 1) {
             HuffmanNode left = pq.poll();
             HuffmanNode right = pq.poll();
             
-            // Yeni ic dugum olustur
+            // Create new internal node
             HuffmanNode parent = new HuffmanNode(left.frequency + right.frequency, left, right);
             pq.add(parent);
         }
@@ -114,9 +128,9 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Huffman kodlarini olusturur.
+     * Generates Huffman codes.
      * 
-     * @param root Agacin kok dugumu
+     * @param root Root node of the tree
      */
     public void generateCodes(HuffmanNode root) {
         huffmanCodes.clear();
@@ -127,13 +141,18 @@ public class HuffmanCoding implements Serializable {
         }
     }
     
+    /**
+     * Helper method to generate codes recursively.
+     * @param node Current node
+     * @param code Current code string
+     */
     private void generateCodesHelper(HuffmanNode node, String code) {
         if (node == null) {
             return;
         }
         
         if (node.isLeaf()) {
-            // Tek karakterli metin icin ozel durum
+            // Special case for single character text
             String finalCode = code.isEmpty() ? "0" : code;
             huffmanCodes.put(node.character, finalCode);
             reverseHuffmanCodes.put(finalCode, node.character);
@@ -145,22 +164,22 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Metni Huffman kodlariyla sikistirir.
+     * Compresses text using Huffman codes.
      * 
-     * @param text Sikistirilacak metin
-     * @return Sikistirilmis binary string
+     * @param text Text to compress
+     * @return Compressed binary string
      */
     public String compress(String text) {
         if (text == null || text.isEmpty()) {
             return "";
         }
         
-        // Agaci olustur
+        // Build tree
         Map<Character, Integer> frequency = calculateFrequency(text);
         buildHuffmanTree(frequency);
         generateCodes(root);
         
-        // Metni kodla
+        // Encode text
         StringBuilder compressed = new StringBuilder();
         for (char c : text.toCharArray()) {
             compressed.append(huffmanCodes.get(c));
@@ -170,10 +189,10 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Sikistirilmis veriyi acar.
+     * Decompresses compressed data.
      * 
-     * @param compressed Sikistirilmis binary string
-     * @return Orijinal metin
+     * @param compressed Compressed binary string
+     * @return Original text
      */
     public String decompress(String compressed) {
         if (compressed == null || compressed.isEmpty() || root == null) {
@@ -190,7 +209,7 @@ public class HuffmanCoding implements Serializable {
                 current = current.right;
             }
             
-            // Tek karakterli metin icin ozel durum
+            // Special case for single character text
             if (current == null) {
                 current = root;
             }
@@ -205,50 +224,55 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Sikistirma oranini hesaplar.
+     * Calculates compression ratio.
      * 
-     * @param original Orijinal metin
-     * @param compressed Sikistirilmis metin
-     * @return Sikistirma orani (yuzde olarak)
+     * @param original Original text
+     * @param compressed Compressed text
+     * @return Compression ratio (as percentage)
      */
     public double getCompressionRatio(String original, String compressed) {
         if (original == null || original.isEmpty()) {
             return 0;
         }
         
-        int originalBits = original.length() * 8; // Her karakter 8 bit
+        int originalBits = original.length() * 8; // Each character is 8 bits
         int compressedBits = compressed.length();
         
         return (1 - (double) compressedBits / originalBits) * 100;
     }
     
     /**
-     * Huffman kodlarini dondurur.
+     * Returns Huffman codes.
      * 
-     * @return Karakter-kod haritasi
+     * @return Character-code map
      */
     public Map<Character, String> getHuffmanCodes() {
         return new HashMap<>(huffmanCodes);
     }
     
     /**
-     * Agacin kok dugumunu dondurur.
+     * Returns root node of the tree.
      * 
-     * @return Kok dugum
+     * @return Root node
      */
     public HuffmanNode getRoot() {
         return root;
     }
     
     /**
-     * Agacin yuksekligini hesaplar.
+     * Calculates tree height.
      * 
-     * @return Agac yuksekligi
+     * @return Tree height
      */
     public int getTreeHeight() {
         return calculateHeight(root);
     }
     
+    /**
+     * Helper method to calculate tree height recursively.
+     * @param node Current node
+     * @return Height of subtree
+     */
     private int calculateHeight(HuffmanNode node) {
         if (node == null) {
             return 0;
@@ -257,9 +281,9 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Ortalama kod uzunlugunu hesaplar.
+     * Calculates average code length.
      * 
-     * @return Ortalama kod uzunlugu
+     * @return Average code length
      */
     public double getAverageCodeLength() {
         if (huffmanCodes.isEmpty()) {
@@ -275,17 +299,17 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Binary string'i byte dizisine donusturur (gercek sikistirma icin).
+     * Converts binary string to byte array (for real compression).
      * 
      * @param binaryString Binary string
-     * @return Byte dizisi
+     * @return Byte array
      */
     public byte[] binaryStringToBytes(String binaryString) {
         if (binaryString == null || binaryString.isEmpty()) {
             return new byte[0];
         }
         
-        // 8'in katina tamamla
+        // Pad to multiple of 8
         int padding = 8 - (binaryString.length() % 8);
         if (padding < 8) {
             StringBuilder sb = new StringBuilder(binaryString);
@@ -305,9 +329,9 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Byte dizisini binary string'e donusturur.
+     * Converts byte array to binary string.
      * 
-     * @param bytes Byte dizisi
+     * @param bytes Byte array
      * @return Binary string
      */
     public String bytesToBinaryString(byte[] bytes) {
@@ -318,7 +342,7 @@ public class HuffmanCoding implements Serializable {
         StringBuilder sb = new StringBuilder();
         for (byte b : bytes) {
             String byteStr = Integer.toBinaryString(b & 0xFF);
-            // 8 bit'e tamamla
+            // Pad to 8 bits
             while (byteStr.length() < 8) {
                 byteStr = "0" + byteStr;
             }
@@ -329,10 +353,10 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Proje verisini sikistirir.
+     * Compresses project data.
      * 
-     * @param project Sikistirilacak proje
-     * @return Sikistirilmis veri
+     * @param project Project to compress
+     * @return Compressed data
      */
     public String compressProject(Project project) {
         if (project == null) {
@@ -352,13 +376,13 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Huffman kodlarini formatlı string olarak döndürür.
+     * Returns Huffman codes as formatted string.
      * 
-     * @return Formatli kod tablosu
+     * @return Formatted code table
      */
     public String getCodeTable() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Huffman Kod Tablosu:\n");
+        sb.append("Huffman Code Table:\n");
         sb.append("-------------------\n");
         
         for (Map.Entry<Character, String> entry : huffmanCodes.entrySet()) {
@@ -373,9 +397,9 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Huffman agacini metin olarak yazdirir.
+     * Prints Huffman tree as text.
      * 
-     * @return Agac gosterimi
+     * @return Tree representation
      */
     public String printTree() {
         StringBuilder sb = new StringBuilder();
@@ -410,6 +434,6 @@ public class HuffmanCoding implements Serializable {
     
     @Override
     public String toString() {
-        return "HuffmanCoding - Kayipsiz Veri Sikistirma";
+        return "HuffmanCoding - Lossless Data Compression";
     }
 }

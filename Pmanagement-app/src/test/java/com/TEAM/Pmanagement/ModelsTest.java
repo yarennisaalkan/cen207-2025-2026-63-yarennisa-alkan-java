@@ -4,8 +4,8 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * Model siniflari icin test sinifi.
- * User, Task, Project, Node siniflari test edilir.
+ * Test class for model classes.
+ * User, Task, Project, Node classes are tested.
  */
 public class ModelsTest {
     
@@ -21,37 +21,45 @@ public class ModelsTest {
 
     @Test
     public void testTask() {
-        Task t = new Task(1, "Gorev");
+        Task t = new Task(1, "Task");
         
-        // Varsayilan degerler
+        // Default values
         assertEquals(1, t.getId());
-        assertEquals("Gorev", t.getName());
-        assertEquals("Beklemede", t.getStatus());
+        assertEquals("Task", t.getName());
+        assertEquals("Pending", t.getStatus());
         assertNull(t.getAssignedUser());
         assertTrue(t.getDependencies().isEmpty());
         
-        // Status degistir
+        // Change status
         t.setStatus("Done");
         assertEquals("Done", t.getStatus());
         
-        // User ata
+        // Assign user
         User u = new User("ali", "1", "user");
         t.assignTo(u);
         assertEquals(u, t.getAssignedUser());
         
-        // Bagimlilik ekle
+        // Add dependency
         t.addDependency(2);
-        t.addDependency(2); // Ayni seyi eklememeli (Coverage icin)
+        t.addDependency(2); // Should not add same thing (for coverage)
         t.addDependency(3);
         assertEquals(2, t.getDependencies().size());
         
         assertNotNull(t.toString());
-        assertTrue(t.toString().contains("Gorev"));
+        assertTrue(t.toString().contains("Task"));
         
-        // Atanmamis gorev toString testi
-        Task t2 = new Task(2, "Bos");
+        // Unassigned task toString test
+        Task t2 = new Task(2, "Empty");
         assertNotNull(t2.toString());
-        assertTrue(t2.toString().contains("Atanmadi"));
+        assertTrue(t2.toString().contains("Not Assigned"));
+        
+        // Assigned task toString test (assignedUser != null branch)
+        Task t3 = new Task(3, "Assigned Task");
+        User assignedUser = new User("assigneduser", "pass", "Member");
+        t3.assignTo(assignedUser);
+        String t3Str = t3.toString();
+        assertNotNull(t3Str);
+        assertTrue(t3Str.contains("assigneduser")); // Should contain username
     }
 
     @Test
@@ -61,10 +69,10 @@ public class ModelsTest {
         assertEquals("P1", p.getProjectName());
         assertEquals("Desc", p.getDescription());
         
-        // Tasks bos olmali
+        // Tasks should be empty
         assertEquals(0, p.getTasks().size());
         
-        // Task ekle
+        // Add task
         Task t = new Task(1, "T");
         p.addTask(t);
         assertEquals(1, p.getTasks().size());
@@ -72,7 +80,7 @@ public class ModelsTest {
         // toString
         assertNotNull(p.toString());
         assertTrue(p.toString().contains("P1"));
-        assertTrue(p.toString().contains("1")); // Gorev sayisi
+        assertTrue(p.toString().contains("1")); // Task count
     }
     
     @Test
@@ -82,11 +90,11 @@ public class ModelsTest {
         assertNull(node.prev);
         assertNull(node.next);
         
-        // Diger dugum tiplerini test et
+        // Test other node types
         Node<Integer> intNode = new Node<>(42);
         assertEquals(Integer.valueOf(42), intNode.data);
         
-        // prev ve next baglanti testi
+        // prev and next link test
         Node<String> node2 = new Node<>("Data2");
         node.next = node2;
         node2.prev = node;
@@ -109,7 +117,7 @@ public class ModelsTest {
         
         assertEquals(3, p.getTasks().size());
         
-        // Tasks uzerinde iterate
+        // Iterate over tasks
         int count = 0;
         for (Task t : p.getTasks()) {
             count++;
@@ -123,7 +131,7 @@ public class ModelsTest {
         Task t2 = new Task(2, "Task 2");
         Task t3 = new Task(3, "Task 3");
         
-        // t1 -> t2 -> t3 zinciri
+        // t1 -> t2 -> t3 chain
         t2.addDependency(1);
         t3.addDependency(2);
         

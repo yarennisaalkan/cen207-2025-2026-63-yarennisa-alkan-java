@@ -9,7 +9,7 @@ import java.io.File;
 import static org.junit.Assert.*;
 
 /**
- * Tam senaryo testleri - Uygulamanin tamamini test eder.
+ * Full scenario tests - Tests the entire application.
  */
 public class FullScenarioTest {
     
@@ -21,12 +21,15 @@ public class FullScenarioTest {
     @Test
     public void testAllMenuOptions() {
         StringBuilder input = new StringBuilder();
-        // Auth menu -> Login -> Main menu -> Exit -> Auth menu -> Exit
-        input.append("1\n");                // Giris sec
-        input.append("admin\n1234\n");      // Giris
-        input.append("1\n");                // Listele
-        input.append("9\n");                // Ana menudan cikis
-        input.append("3\n");                // Tamamen cikis
+        // Main menu -> User Auth -> Login -> Back -> Project Setup -> List -> Back -> Exit
+        input.append("1\n");                // User Authentication menu
+        input.append("1\n");                // Login
+        input.append("admin\n1234\n");      // Login credentials
+        input.append("5\n");                // Back to main menu
+        input.append("2\n");                // Project Setup menu
+        input.append("2\n");                // List projects
+        input.append("4\n");                // Back to main menu
+        input.append("6\n");                // Exit
         
         ByteArrayInputStream in = new ByteArrayInputStream(input.toString().getBytes());
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -36,20 +39,27 @@ public class FullScenarioTest {
         app.run();
         
         String output = out.toString();
-        assertTrue(output.contains("SIMPLE PROJECT MANAGEMENT TOOL"));
+        assertTrue(output.contains("Simple Project Management Tool"));
     }
     
     @Test
     public void testCompleteWorkflow() {
         StringBuilder input = new StringBuilder();
         
-        input.append("1\n");                    // Giris sec
-        input.append("admin\n1234\n");          // Giris
-        input.append("2\nTest Proje\nAciklama\n"); // Proje olustur
-        input.append("3\n1\nGorev 1\n");        // Gorev ekle
-        input.append("1\n");                    // Listele
-        input.append("9\n");                    // Cikis
-        input.append("3\n");                    // Tamamen cikis
+        input.append("1\n");                    // User Authentication menu
+        input.append("1\n");                    // Login
+        input.append("admin\n1234\n");          // Login credentials
+        input.append("5\n");                    // Back to main menu
+        input.append("2\n");                    // Project Setup menu
+        input.append("1\nTest Project\nDescription\n"); // Create project
+        input.append("4\n");                    // Back to main menu
+        input.append("3\n");                    // Task Assignment menu
+        input.append("1\n1\nTask 1\n");         // Add task
+        input.append("6\n");                    // Back to main menu
+        input.append("2\n");                    // Project Setup menu
+        input.append("2\n");                    // List projects
+        input.append("4\n");                    // Back to main menu
+        input.append("6\n");                    // Exit
         
         ByteArrayInputStream in = new ByteArrayInputStream(input.toString().getBytes());
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -66,16 +76,21 @@ public class FullScenarioTest {
     public void testDeadlockDetection() {
         StringBuilder input = new StringBuilder();
         
-        input.append("1\n");                    // Giris sec
-        input.append("admin\n1234\n");          // Giris
-        input.append("2\nDeadlock Test\nTest\n"); // Proje olustur
-        input.append("3\n1\nTask A\n");         // Gorev A ekle
-        input.append("3\n1\nTask B\n");         // Gorev B ekle
-        input.append("4\n1\n1\n2\n");           // A -> B bagimlilik
-        input.append("4\n1\n2\n1\n");           // B -> A bagimlilik (dongu)
-        input.append("6\n1\n");                 // SCC analiz
-        input.append("9\n");                    // Cikis
-        input.append("3\n");                    // Tamamen cikis
+        input.append("1\n");                    // User Authentication menu
+        input.append("1\n");                    // Login
+        input.append("admin\n1234\n");          // Login credentials
+        input.append("5\n");                    // Back to main menu
+        input.append("2\n");                    // Project Setup menu
+        input.append("1\nDeadlock Test\nTest\n"); // Create project
+        input.append("4\n");                    // Back to main menu
+        input.append("3\n");                    // Task Assignment menu
+        input.append("1\n1\nTask A\n");         // Add Task A
+        input.append("1\n1\nTask B\n");         // Add Task B
+        input.append("3\n1\n1\n2\n");           // A -> B dependency
+        input.append("3\n1\n2\n1\n");           // B -> A dependency (cycle)
+        input.append("4\n1\n");                 // SCC analysis
+        input.append("6\n");                    // Back to main menu
+        input.append("6\n");                    // Exit
         
         ByteArrayInputStream in = new ByteArrayInputStream(input.toString().getBytes());
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -92,13 +107,16 @@ public class FullScenarioTest {
     public void testMultipleProjects() {
         StringBuilder input = new StringBuilder();
         
-        input.append("1\n");                    // Giris sec
-        input.append("admin\n1234\n");          // Giris
-        input.append("2\nProje 1\nAciklama 1\n"); // Proje 1
-        input.append("2\nProje 2\nAciklama 2\n"); // Proje 2
-        input.append("1\n");                    // Listele
-        input.append("9\n");                    // Cikis
-        input.append("3\n");                    // Tamamen cikis
+        input.append("1\n");                    // User Authentication menu
+        input.append("1\n");                    // Login
+        input.append("admin\n1234\n");          // Login credentials
+        input.append("5\n");                    // Back to main menu
+        input.append("2\n");                    // Project Setup menu
+        input.append("1\nProject 1\nDescription 1\n"); // Project 1
+        input.append("1\nProject 2\nDescription 2\n"); // Project 2
+        input.append("2\n");                    // List projects
+        input.append("4\n");                    // Back to main menu
+        input.append("6\n");                    // Exit
         
         ByteArrayInputStream in = new ByteArrayInputStream(input.toString().getBytes());
         ByteArrayOutputStream out = new ByteArrayOutputStream();

@@ -5,31 +5,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * B+ Tree implementasyonu - Dosya indeksleme ve veritabani islemleri icin.
- * Dengeli bir agac yapisi ile O(log n) arama, ekleme ve silme islemleri saglar.
+ * B+ Tree implementation - For file indexing and database operations.
+ * Provides O(log n) search, insert and delete operations with a balanced tree structure.
  * 
- * @param <K> Anahtar tipi (Comparable olmali)
- * @param <V> Deger tipi
+ * @param <K> Key type (must be Comparable)
+ * @param <V> Value type
  */
 public class BTree<K extends Comparable<K>, V> implements Serializable {
     private static final long serialVersionUID = 1L;
     
-    private static final int DEFAULT_ORDER = 4; // Varsayilan derece
+    private static final int DEFAULT_ORDER = 4; // Default degree
     
     private BTreeNode<K, V> root;
-    private int order; // Maksimum cocuk sayisi
+    private int order; // Maximum number of children
     private int size;
     
     /**
-     * B+ Tree dugum sinifi
+     * B+ Tree node class
      */
     public static class BTreeNode<K extends Comparable<K>, V> implements Serializable {
         private static final long serialVersionUID = 1L;
         
         List<K> keys;
-        List<V> values; // Sadece yaprak dugumler icin
+        List<V> values; // Only for leaf nodes
         List<BTreeNode<K, V>> children;
-        BTreeNode<K, V> next; // Yaprak dugumlerin baglantisi
+        BTreeNode<K, V> next; // Link for leaf nodes
         boolean isLeaf;
         
         public BTreeNode(boolean isLeaf) {
@@ -46,15 +46,15 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Varsayilan dereceli B+ Tree olusturur
+     * Creates B+ Tree with default degree
      */
     public BTree() {
         this(DEFAULT_ORDER);
     }
     
     /**
-     * Belirtilen dereceli B+ Tree olusturur
-     * @param order Agac derecesi (minimum 3)
+     * Creates B+ Tree with specified degree
+     * @param order Tree degree (minimum 3)
      */
     public BTree(int order) {
         if (order < 3) {
@@ -66,21 +66,21 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Anahtar-Deger cifti ekler
-     * @param key Anahtar
-     * @param value Deger
+     * Inserts key-value pair
+     * @param key Key
+     * @param value Value
      */
     public void insert(K key, V value) {
         if (key == null) {
-            throw new IllegalArgumentException("Anahtar null olamaz!");
+            throw new IllegalArgumentException("Key cannot be null!");
         }
         
         BTreeNode<K, V> leafNode = findLeafNode(key);
         
-        // Uygun pozisyonu bul ve ekle
+        // Find appropriate position and insert
         int insertIndex = findInsertIndex(leafNode.keys, key);
         
-        // Ayni anahtar varsa guncelle
+        // Update if same key exists
         if (insertIndex < leafNode.keys.size() && leafNode.keys.get(insertIndex).compareTo(key) == 0) {
             leafNode.values.set(insertIndex, value);
             return;
@@ -90,16 +90,16 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
         leafNode.values.add(insertIndex, value);
         size++;
         
-        // Taşma kontrolu
+        // Overflow check
         if (leafNode.keys.size() >= order) {
             splitLeaf(leafNode);
         }
     }
     
     /**
-     * Anahtara karsilik gelen degeri bulur
-     * @param key Anahtar
-     * @return Deger (bulunamazsa null)
+     * Finds value corresponding to key
+     * @param key Key
+     * @return Value (null if not found)
      */
     public V search(K key) {
         if (key == null || root == null) {
@@ -118,9 +118,9 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Anahtari siler
-     * @param key Silinecek anahtar
-     * @return Silinen deger (bulunamazsa null)
+     * Deletes key
+     * @param key Key to delete
+     * @return Deleted value (null if not found)
      */
     public V delete(K key) {
         if (key == null || root == null) {
@@ -143,19 +143,19 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Anahtarin agacta olup olmadigini kontrol eder
-     * @param key Anahtar
-     * @return true eger anahtar varsa
+     * Checks if key exists in tree
+     * @param key Key
+     * @return true if key exists
      */
     public boolean containsKey(K key) {
         return search(key) != null;
     }
     
     /**
-     * Belirli bir aralikta arama yapar (range query)
-     * @param startKey Baslangic anahtari
-     * @param endKey Bitis anahtari
-     * @return Aralikta bulunan degerler
+     * Performs range search (range query)
+     * @param startKey Start key
+     * @param endKey End key
+     * @return Values found in range
      */
     public List<V> rangeSearch(K startKey, K endKey) {
         List<V> result = new ArrayList<>();
@@ -183,19 +183,19 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Tum degerlerini sirali olarak dondurur
-     * @return Sirali deger listesi
+     * Returns all values in sorted order
+     * @return Sorted value list
      */
     public List<V> getAllValues() {
         List<V> values = new ArrayList<>();
         
-        // En soldaki yapragi bul
+        // Find leftmost leaf
         BTreeNode<K, V> node = root;
         while (!node.isLeaf) {
             node = node.children.get(0);
         }
         
-        // Tum yapraklari gez
+        // Traverse all leaves
         while (node != null) {
             values.addAll(node.values);
             node = node.next;
@@ -205,8 +205,8 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Tum anahtarlari sirali olarak dondurur
-     * @return Sirali anahtar listesi
+     * Returns all keys in sorted order
+     * @return Sorted key list
      */
     public List<K> getAllKeys() {
         List<K> keys = new ArrayList<>();
@@ -224,7 +224,12 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
         return keys;
     }
     
-    // Anahtar icin uygun yaprak dugumu bulur
+    /**
+     * Finds the appropriate leaf node for a key.
+     * Starts from root and traverses down.
+     * @param key Search key
+     * @return Leaf node that should contain key
+     */
     private BTreeNode<K, V> findLeafNode(K key) {
         BTreeNode<K, V> current = root;
         
@@ -239,7 +244,12 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
         return current;
     }
     
-    // Ekleme pozisyonunu bulur (binary search)
+    /**
+     * Finds appropriate insertion index in a sorted key list using binary search.
+     * @param keys List of sorted keys
+     * @param key Key to insert
+     * @return Insertion index
+     */
     private int findInsertIndex(List<K> keys, K key) {
         int left = 0;
         int right = keys.size();
@@ -256,29 +266,33 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
         return left;
     }
     
-    // Yaprak dugumu boler
+    /**
+     * Splits a full leaf node into two nodes.
+     * Promotes middle key to parent.
+     * @param leaf Leaf node to split
+     */
     private void splitLeaf(BTreeNode<K, V> leaf) {
         int mid = leaf.keys.size() / 2;
         
         BTreeNode<K, V> newLeaf = new BTreeNode<>(true);
         
-        // Sag yarisi yeni yapraga tasi
+        // Move right half to new leaf
         newLeaf.keys.addAll(leaf.keys.subList(mid, leaf.keys.size()));
         newLeaf.values.addAll(leaf.values.subList(mid, leaf.values.size()));
         
-        // Yaprak baglantisini guncelle
+        // Update leaf link
         newLeaf.next = leaf.next;
         leaf.next = newLeaf;
         
-        // Sol yapragi temizle
+        // Clear left leaf
         leaf.keys.subList(mid, leaf.keys.size()).clear();
         leaf.values.subList(mid, leaf.values.size()).clear();
         
-        // Ust dugume yukselt
+        // Promote to parent node
         K promoteKey = newLeaf.keys.get(0);
         
         if (leaf == root) {
-            // Yeni kok olustur
+            // Create new root
             BTreeNode<K, V> newRoot = new BTreeNode<>(false);
             newRoot.keys.add(promoteKey);
             newRoot.children.add(leaf);
@@ -289,12 +303,18 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
         }
     }
     
-    // Ust dugume anahtar ekler
+    /**
+     * Inserts a key and child into a parent (internal) node.
+     * Handles splitting if parent becomes full.
+     * @param leftChild Left child node
+     * @param key Key to promote
+     * @param rightChild Right child node (newly created)
+     */
     private void insertIntoParent(BTreeNode<K, V> leftChild, K key, BTreeNode<K, V> rightChild) {
         BTreeNode<K, V> parent = findParent(root, leftChild);
         
         if (parent == null) {
-            // Yeni kok olustur
+            // Create new root
             BTreeNode<K, V> newRoot = new BTreeNode<>(false);
             newRoot.keys.add(key);
             newRoot.children.add(leftChild);
@@ -303,29 +323,33 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
             return;
         }
         
-        // Uygun pozisyona ekle
+        // Insert at appropriate position
         int insertIndex = findInsertIndex(parent.keys, key);
         parent.keys.add(insertIndex, key);
         parent.children.add(insertIndex + 1, rightChild);
         
-        // Taşma kontrolu
+        // Overflow check
         if (parent.keys.size() >= order) {
             splitInternal(parent);
         }
     }
     
-    // Ic dugumu boler
+    /**
+     * Splits a full internal node into two nodes.
+     * Promotes middle key to parent.
+     * @param node Internal node to split
+     */
     private void splitInternal(BTreeNode<K, V> node) {
         int mid = node.keys.size() / 2;
         K promoteKey = node.keys.get(mid);
         
         BTreeNode<K, V> newNode = new BTreeNode<>(false);
         
-        // Sag yarisi yeni dugume tasi
+        // Move right half to new node
         newNode.keys.addAll(node.keys.subList(mid + 1, node.keys.size()));
         newNode.children.addAll(node.children.subList(mid + 1, node.children.size()));
         
-        // Sol dugumu temizle
+        // Clear left node
         node.keys.subList(mid, node.keys.size()).clear();
         node.children.subList(mid + 1, node.children.size()).clear();
         
@@ -340,7 +364,12 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
         }
     }
     
-    // Dugumun ebeveynini bulur
+    /**
+     * Finds the parent node of a given child node.
+     * @param current Current node in recursion
+     * @param child Child node to find parent for
+     * @return Parent node (null if not found)
+     */
     private BTreeNode<K, V> findParent(BTreeNode<K, V> current, BTreeNode<K, V> child) {
         if (current.isLeaf || current == child) {
             return null;
@@ -360,23 +389,23 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Agactaki eleman sayisini dondurur
-     * @return Eleman sayisi
+     * Returns number of elements in tree
+     * @return Element count
      */
     public int size() {
         return size;
     }
     
     /**
-     * Agacin bos olup olmadigini kontrol eder
-     * @return true eger agac bos ise
+     * Checks if tree is empty
+     * @return true if tree is empty
      */
     public boolean isEmpty() {
         return size == 0;
     }
     
     /**
-     * Agaci temizler
+     * Clears the tree
      */
     public void clear() {
         root = new BTreeNode<>(true);
@@ -384,8 +413,8 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Agac yuksekligini dondurur
-     * @return Agac yuksekligi
+     * Returns tree height
+     * @return Tree height
      */
     public int getHeight() {
         int height = 0;
@@ -401,24 +430,24 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Agacin derecesini dondurur
-     * @return Derece
+     * Returns tree degree
+     * @return Degree
      */
     public int getOrder() {
         return order;
     }
     
     /**
-     * Kok dugumu dondurur
-     * @return Kok dugum
+     * Returns root node
+     * @return Root node
      */
     public BTreeNode<K, V> getRoot() {
         return root;
     }
     
     /**
-     * En kucuk anahtari dondurur
-     * @return En kucuk anahtar
+     * Returns minimum key
+     * @return Minimum key
      */
     public K getMinKey() {
         if (isEmpty()) {
@@ -434,8 +463,8 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * En buyuk anahtari dondurur
-     * @return En buyuk anahtar
+     * Returns maximum key
+     * @return Maximum key
      */
     public K getMaxKey() {
         if (isEmpty()) {
@@ -451,8 +480,8 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Agaci metin olarak yazdirir
-     * @return Agac gosterimi
+     * Prints tree as text
+     * @return Tree representation
      */
     public String printTree() {
         StringBuilder sb = new StringBuilder();
