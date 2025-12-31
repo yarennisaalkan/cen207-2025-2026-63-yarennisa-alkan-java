@@ -12,26 +12,47 @@ import java.util.List;
  * @param <V> Value type
  */
 public class HashTable<K, V> implements Serializable {
+    /** Serialization version UID for binary file compatibility */
     private static final long serialVersionUID = 1L;
-    
+
+    /** Default initial capacity for hash table */
     private static final int DEFAULT_CAPACITY = 16;
+
+    /** Load factor threshold that triggers resizing (75%) */
     private static final double LOAD_FACTOR_THRESHOLD = 0.75;
-    
-    private List<Entry<K, V>>[] buckets;
-    private int size;
-    private int capacity;
-    
+
     /**
-     * Inner class for Key-Value pair
+     * Array of buckets, each containing a list of entries for collision handling
+     */
+    private List<Entry<K, V>>[] buckets;
+
+    /** Current number of key-value pairs in the table */
+    private int size;
+
+    /** Current capacity (number of buckets) */
+    private int capacity;
+
+    /**
+     * Inner class for Key-Value pair storage.
+     * Used as elements in the bucket chains for collision handling.
+     * 
+     * @param <K> Key type
+     * @param <V> Value type
      */
     private static class Entry<K, V> implements Serializable {
+        /** Serialization version UID for binary file compatibility */
         private static final long serialVersionUID = 1L;
+
+        /** The key of this entry */
         K key;
+
+        /** The value associated with the key */
         V value;
-        
+
         /**
-         * Key-Value pair constructor.
-         * @param key Key
+         * Constructs a Key-Value pair entry.
+         * 
+         * @param key   Key
          * @param value Value
          */
         Entry(K key, V value) {
@@ -39,16 +60,17 @@ public class HashTable<K, V> implements Serializable {
             this.value = value;
         }
     }
-    
+
     /**
      * Creates HashTable with default capacity
      */
     public HashTable() {
         this(DEFAULT_CAPACITY);
     }
-    
+
     /**
      * Creates HashTable with specified capacity
+     * 
      * @param capacity Initial capacity
      */
     @SuppressWarnings("unchecked")
@@ -56,14 +78,15 @@ public class HashTable<K, V> implements Serializable {
         this.capacity = capacity;
         this.buckets = new List[capacity];
         this.size = 0;
-        
+
         for (int i = 0; i < capacity; i++) {
             buckets[i] = new ArrayList<>();
         }
     }
-    
+
     /**
      * Hash function - Calculates bucket index for key
+     * 
      * @param key Key
      * @return Bucket index
      */
@@ -73,25 +96,26 @@ public class HashTable<K, V> implements Serializable {
         }
         return Math.abs(key.hashCode()) % capacity;
     }
-    
+
     /**
      * Adds or updates Key-Value pair
-     * @param key Key
+     * 
+     * @param key   Key
      * @param value Value
      */
     public void put(K key, V value) {
         if (key == null) {
             throw new IllegalArgumentException("Key cannot be null!");
         }
-        
+
         // Load factor check
         if ((double) size / capacity >= LOAD_FACTOR_THRESHOLD) {
             resize();
         }
-        
+
         int index = hash(key);
         List<Entry<K, V>> bucket = buckets[index];
-        
+
         // Update if same key exists
         for (Entry<K, V> entry : bucket) {
             if (entry.key.equals(key)) {
@@ -99,14 +123,15 @@ public class HashTable<K, V> implements Serializable {
                 return;
             }
         }
-        
+
         // Add new entry
         bucket.add(new Entry<>(key, value));
         size++;
     }
-    
+
     /**
      * Returns value corresponding to key
+     * 
      * @param key Key
      * @return Value (null if not found)
      */
@@ -114,21 +139,22 @@ public class HashTable<K, V> implements Serializable {
         if (key == null) {
             return null;
         }
-        
+
         int index = hash(key);
         List<Entry<K, V>> bucket = buckets[index];
-        
+
         for (Entry<K, V> entry : bucket) {
             if (entry.key.equals(key)) {
                 return entry.value;
             }
         }
-        
+
         return null;
     }
-    
+
     /**
      * Removes Key-Value pair
+     * 
      * @param key Key to remove
      * @return Removed value (null if not found)
      */
@@ -136,10 +162,10 @@ public class HashTable<K, V> implements Serializable {
         if (key == null) {
             return null;
         }
-        
+
         int index = hash(key);
         List<Entry<K, V>> bucket = buckets[index];
-        
+
         for (int i = 0; i < bucket.size(); i++) {
             Entry<K, V> entry = bucket.get(i);
             if (entry.key.equals(key)) {
@@ -148,21 +174,23 @@ public class HashTable<K, V> implements Serializable {
                 return entry.value;
             }
         }
-        
+
         return null;
     }
-    
+
     /**
      * Checks if key exists in table
+     * 
      * @param key Key
      * @return true if key exists
      */
     public boolean containsKey(K key) {
         return get(key) != null;
     }
-    
+
     /**
      * Checks if value exists in table
+     * 
      * @param value Value
      * @return true if value exists
      */
@@ -176,23 +204,25 @@ public class HashTable<K, V> implements Serializable {
         }
         return false;
     }
-    
+
     /**
      * Returns number of elements in table
+     * 
      * @return Element count
      */
     public int size() {
         return size;
     }
-    
+
     /**
      * Checks if table is empty
+     * 
      * @return true if table is empty
      */
     public boolean isEmpty() {
         return size == 0;
     }
-    
+
     /**
      * Clears table
      */
@@ -204,9 +234,10 @@ public class HashTable<K, V> implements Serializable {
         }
         size = 0;
     }
-    
+
     /**
      * Returns all keys
+     * 
      * @return Key list
      */
     public List<K> keys() {
@@ -218,9 +249,10 @@ public class HashTable<K, V> implements Serializable {
         }
         return keyList;
     }
-    
+
     /**
      * Returns all values
+     * 
      * @return Value list
      */
     public List<V> values() {
@@ -232,7 +264,7 @@ public class HashTable<K, V> implements Serializable {
         }
         return valueList;
     }
-    
+
     /**
      * Doubles table capacity (rehashing)
      */
@@ -240,15 +272,15 @@ public class HashTable<K, V> implements Serializable {
     private void resize() {
         int newCapacity = capacity * 2;
         List<Entry<K, V>>[] oldBuckets = buckets;
-        
+
         buckets = new List[newCapacity];
         capacity = newCapacity;
         size = 0;
-        
+
         for (int i = 0; i < newCapacity; i++) {
             buckets[i] = new ArrayList<>();
         }
-        
+
         // Transfer old data to new table
         for (List<Entry<K, V>> bucket : oldBuckets) {
             for (Entry<K, V> entry : bucket) {
@@ -256,25 +288,28 @@ public class HashTable<K, V> implements Serializable {
             }
         }
     }
-    
+
     /**
      * Returns current capacity
+     * 
      * @return Capacity
      */
     public int getCapacity() {
         return capacity;
     }
-    
+
     /**
      * Returns load factor
+     * 
      * @return Load factor
      */
     public double getLoadFactor() {
         return (double) size / capacity;
     }
-    
+
     /**
      * Returns number of elements in specific bucket
+     * 
      * @param index Bucket index
      * @return Element count
      */
@@ -284,7 +319,7 @@ public class HashTable<K, V> implements Serializable {
         }
         return buckets[index].size();
     }
-    
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -300,21 +335,38 @@ public class HashTable<K, V> implements Serializable {
         }
         return sb.toString();
     }
-    
+
     // ==================== LINEAR PROBING VERSION ====================
-    
+
     /**
-     * Open Addressing HashTable with Linear Probing
+     * Open Addressing HashTable with Linear Probing.
+     * Uses linear probing for collision resolution: checks next slot sequentially.
+     * 
+     * @param <K> Key type
+     * @param <V> Value type
      */
     public static class LinearProbingHashTable<K, V> implements Serializable {
+        /** Serialization version UID for binary file compatibility */
         private static final long serialVersionUID = 1L;
-        
+
+        /** Array storing keys */
         private K[] keys;
+
+        /** Array storing values (parallel to keys array) */
         private V[] values;
+
+        /** Marks slots that had elements deleted (for proper probing) */
         private boolean[] deleted;
+
+        /** Current number of key-value pairs */
         private int size;
+
+        /** Current capacity of the arrays */
         private int capacity;
-        
+
+        /**
+         * Constructs a LinearProbingHashTable with default capacity of 16.
+         */
         @SuppressWarnings("unchecked")
         public LinearProbingHashTable() {
             this.capacity = 16;
@@ -323,26 +375,26 @@ public class HashTable<K, V> implements Serializable {
             this.deleted = new boolean[capacity];
             this.size = 0;
         }
-        
+
         private int hash(K key) {
             return Math.abs(key.hashCode()) % capacity;
         }
-        
+
         /**
          * Inserts a key-value pair using linear probing.
          * Resizes if load factor exceeds 0.5.
          * 
-         * @param key Key to insert
+         * @param key   Key to insert
          * @param value Value to map
          */
         public void put(K key, V value) {
             if ((double) size / capacity >= 0.5) {
                 resize();
             }
-            
+
             int index = hash(key);
             int startIndex = index;
-            
+
             while (keys[index] != null && !keys[index].equals(key)) {
                 index = (index + 1) % capacity;
                 if (index == startIndex) {
@@ -351,7 +403,7 @@ public class HashTable<K, V> implements Serializable {
                     return;
                 }
             }
-            
+
             if (keys[index] == null) {
                 size++;
             }
@@ -359,31 +411,33 @@ public class HashTable<K, V> implements Serializable {
             values[index] = value;
             deleted[index] = false;
         }
-        
+
         /**
          * Retrieves a value by key using linear probing.
+         * 
          * @param key Key to search
          * @return Value if found, null otherwise
          */
         public V get(K key) {
             int index = hash(key);
             int startIndex = index;
-            
+
             while (keys[index] != null || deleted[index]) {
                 if (keys[index] != null && keys[index].equals(key)) {
                     return values[index];
                 }
                 index = (index + 1) % capacity;
-                if (index == startIndex) break;
+                if (index == startIndex)
+                    break;
             }
-            
+
             return null;
         }
-        
+
         public V remove(K key) {
             int index = hash(key);
             int startIndex = index;
-            
+
             while (keys[index] != null || deleted[index]) {
                 if (keys[index] != null && keys[index].equals(key)) {
                     V value = values[index];
@@ -394,57 +448,75 @@ public class HashTable<K, V> implements Serializable {
                     return value;
                 }
                 index = (index + 1) % capacity;
-                if (index == startIndex) break;
+                if (index == startIndex)
+                    break;
             }
-            
+
             return null;
         }
-        
+
         @SuppressWarnings("unchecked")
         private void resize() {
             K[] oldKeys = keys;
             V[] oldValues = values;
-            
+
             capacity *= 2;
             keys = (K[]) new Object[capacity];
             values = (V[]) new Object[capacity];
             deleted = new boolean[capacity];
             size = 0;
-            
+
             for (int i = 0; i < oldKeys.length; i++) {
                 if (oldKeys[i] != null) {
                     put(oldKeys[i], oldValues[i]);
                 }
             }
         }
-        
+
         public boolean containsKey(K key) {
             return get(key) != null;
         }
-        
+
         public int size() {
             return size;
         }
-        
+
         public boolean isEmpty() {
             return size == 0;
         }
     }
-    
+
     // ==================== DOUBLE HASHING VERSION ====================
-    
+
     /**
-     * Open Addressing HashTable with Double Hashing
+     * Open Addressing HashTable with Double Hashing.
+     * Uses two hash functions for collision resolution.
+     * 
+     * @param <K> Key type
+     * @param <V> Value type
      */
     public static class DoubleHashingTable<K, V> implements Serializable {
+        /** Serialization version UID for binary file compatibility */
         private static final long serialVersionUID = 1L;
-        
+
+        /** Array storing keys */
         private K[] keys;
+
+        /** Array storing values (parallel to keys array) */
         private V[] values;
+
+        /** Marks slots that had elements deleted (for proper probing) */
         private boolean[] deleted;
+
+        /** Current number of key-value pairs */
         private int size;
+
+        /** Current capacity (always prime for better distribution) */
         private int capacity;
-        
+
+        /**
+         * Constructs a DoubleHashingTable with initial prime capacity of 17.
+         */
         @SuppressWarnings("unchecked")
         public DoubleHashingTable() {
             this.capacity = 17; // Prime number
@@ -453,19 +525,21 @@ public class HashTable<K, V> implements Serializable {
             this.deleted = new boolean[capacity];
             this.size = 0;
         }
-        
+
         /**
          * Primary hash function.
+         * 
          * @param key Key
          * @return Primary index
          */
         private int hash1(K key) {
             return Math.abs(key.hashCode()) % capacity;
         }
-        
+
         /**
          * Secondary hash function for double hashing.
          * Step size calculation.
+         * 
          * @param key Key
          * @return Step size (non-zero)
          */
@@ -473,21 +547,22 @@ public class HashTable<K, V> implements Serializable {
             // Second hash function - should never return 0
             return 7 - (Math.abs(key.hashCode()) % 7);
         }
-        
+
         /**
          * Inserts a key-value pair using double hashing.
-         * @param key Key
+         * 
+         * @param key   Key
          * @param value Value
          */
         public void put(K key, V value) {
             if ((double) size / capacity >= 0.5) {
                 resize();
             }
-            
+
             int index = hash1(key);
             int step = hash2(key);
             int startIndex = index;
-            
+
             while (keys[index] != null && !keys[index].equals(key)) {
                 index = (index + step) % capacity;
                 if (index == startIndex) {
@@ -496,7 +571,7 @@ public class HashTable<K, V> implements Serializable {
                     return;
                 }
             }
-            
+
             if (keys[index] == null) {
                 size++;
             }
@@ -504,9 +579,10 @@ public class HashTable<K, V> implements Serializable {
             values[index] = value;
             deleted[index] = false;
         }
-        
+
         /**
          * Retrieves a value using double hashing.
+         * 
          * @param key Key
          * @return Value if found, null otherwise
          */
@@ -514,23 +590,24 @@ public class HashTable<K, V> implements Serializable {
             int index = hash1(key);
             int step = hash2(key);
             int startIndex = index;
-            
+
             while (keys[index] != null || deleted[index]) {
                 if (keys[index] != null && keys[index].equals(key)) {
                     return values[index];
                 }
                 index = (index + step) % capacity;
-                if (index == startIndex) break;
+                if (index == startIndex)
+                    break;
             }
-            
+
             return null;
         }
-        
+
         public V remove(K key) {
             int index = hash1(key);
             int step = hash2(key);
             int startIndex = index;
-            
+
             while (keys[index] != null || deleted[index]) {
                 if (keys[index] != null && keys[index].equals(key)) {
                     V value = values[index];
@@ -541,58 +618,62 @@ public class HashTable<K, V> implements Serializable {
                     return value;
                 }
                 index = (index + step) % capacity;
-                if (index == startIndex) break;
+                if (index == startIndex)
+                    break;
             }
-            
+
             return null;
         }
-        
+
         @SuppressWarnings("unchecked")
         private void resize() {
             K[] oldKeys = keys;
             V[] oldValues = values;
-            
+
             capacity = nextPrime(capacity * 2);
             keys = (K[]) new Object[capacity];
             values = (V[]) new Object[capacity];
             deleted = new boolean[capacity];
             size = 0;
-            
+
             for (int i = 0; i < oldKeys.length; i++) {
                 if (oldKeys[i] != null) {
                     put(oldKeys[i], oldValues[i]);
                 }
             }
         }
-        
+
         private int nextPrime(int n) {
             while (!isPrime(n)) {
                 n++;
             }
             return n;
         }
-        
+
         private boolean isPrime(int n) {
-            if (n < 2) return false;
-            if (n == 2) return true;
-            if (n % 2 == 0) return false;
+            if (n < 2)
+                return false;
+            if (n == 2)
+                return true;
+            if (n % 2 == 0)
+                return false;
             for (int i = 3; i * i <= n; i += 2) {
-                if (n % i == 0) return false;
+                if (n % i == 0)
+                    return false;
             }
             return true;
         }
-        
+
         public boolean containsKey(K key) {
             return get(key) != null;
         }
-        
+
         public int size() {
             return size;
         }
-        
+
         public boolean isEmpty() {
             return size == 0;
         }
     }
 }
-

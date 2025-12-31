@@ -12,25 +12,34 @@ public class Pmanagement {
 
     /** Manager instance handling project logic */
     private ProjectManager manager;
-    
+
     /** Authentication system for user login and registration */
     private LoginSystem loginSystem;
-    
+
     /** Scanner for reading user input from console */
     private Scanner scanner;
-    
+
     /** Output stream for displaying messages to console */
     private PrintStream out;
-    
+
     /** Currently selected menu index */
     private int selectedIndex = 1;
 
-    // For normal usage
+    /**
+     * Default constructor for Pmanagement.
+     * Uses System.in for input and System.out for output.
+     */
     public Pmanagement() {
         this(System.in, System.out);
     }
 
-    // Special input/output streams for testing
+    /**
+     * Constructor with custom input/output streams.
+     * Used primarily for testing with mock streams.
+     * 
+     * @param inputStream The input stream for reading user input
+     * @param printStream The output stream for displaying messages
+     */
     public Pmanagement(InputStream inputStream, PrintStream printStream) {
         this.scanner = new Scanner(inputStream);
         this.out = printStream;
@@ -43,17 +52,17 @@ public class Pmanagement {
     public void run() {
         manager = new ProjectManager();
         loginSystem = new LoginSystem(manager.getUsers());
-        
+
         boolean running = true;
         while (running && scanner.hasNextLine()) {
             showMainCategoryMenu();
             String choice = scanner.nextLine().trim();
-            
+
             // Boş girdi kontrolü
             if (choice.isEmpty()) {
                 continue;
             }
-            
+
             switch (choice) {
                 case "1":
                     showUserAuthenticationMenu();
@@ -95,9 +104,10 @@ public class Pmanagement {
             }
         }
     }
-    
+
     /**
      * Checks if a user is currently logged in.
+     * 
      * @return true if a user is logged in, false otherwise
      */
     private boolean isLoggedIn() {
@@ -113,7 +123,7 @@ public class Pmanagement {
         out.println("==========================================");
         out.println("  Simple Project Management Tool - Main Menu");
         out.println("==========================================");
-        
+
         if (isLoggedIn()) {
             User user = loginSystem.getCurrentUser();
             out.println("  Logged in as: " + user.getUsername() + " (" + user.getRole() + ")");
@@ -133,7 +143,7 @@ public class Pmanagement {
     }
 
     // ==================== USER AUTHENTICATION MENU ====================
-    
+
     /**
      * Displays and handles the User Authentication menu.
      * Options: Login, Register, Guest Mode, Logout.
@@ -150,26 +160,26 @@ public class Pmanagement {
                     out.println("  Current User: " + loginSystem.getCurrentUser().getUsername());
                     out.println("------------------------------------------");
                 }
-            out.println();
-            out.println("  1. Login");
-            out.println("  2. Register");
-            out.println("  3. Guest Mode");
-            out.println("  4. Logout");
-            out.println("  5. Back to Main Menu");
-            out.println();
+                out.println();
+                out.println("  1. Login");
+                out.println("  2. Register");
+                out.println("  3. Guest Mode");
+                out.println("  4. Logout");
+                out.println("  5. Back to Main Menu");
+                out.println();
                 out.print("Your choice: ");
                 out.flush();
-                
+
                 if (!scanner.hasNextLine()) {
                     break;
                 }
-                
+
                 String choice = scanner.nextLine().trim();
-                
+
                 if (choice.isEmpty()) {
                     continue;
                 }
-                
+
                 switch (choice) {
                     case "1":
                         handleLogin();
@@ -212,10 +222,12 @@ public class Pmanagement {
     private boolean handleLogin() {
         out.println("\n  --- LOGIN ---");
         out.print("  Username: ");
-        if (!scanner.hasNextLine()) return false;
+        if (!scanner.hasNextLine())
+            return false;
         String username = scanner.nextLine().trim();
         out.print("  Password: ");
-        if (!scanner.hasNextLine()) return false;
+        if (!scanner.hasNextLine())
+            return false;
         String password = scanner.nextLine();
 
         if (loginSystem.checkLogin(username, password)) {
@@ -241,45 +253,49 @@ public class Pmanagement {
     private void handleRegister() {
         out.println("\n  --- NEW USER REGISTRATION ---");
         out.print("  Username (min 3 characters): ");
-        if (!scanner.hasNextLine()) return;
+        if (!scanner.hasNextLine())
+            return;
         String username = scanner.nextLine().trim();
-        
+
         if (username.length() < 3) {
             out.println("  [X] ERROR: Username must be at least 3 characters!\n");
             return;
         }
-        
+
         if (loginSystem.isUsernameTaken(username)) {
             out.println("  [X] ERROR: This username is already taken!\n");
             return;
         }
-        
+
         out.print("  Password (min 3 characters): ");
-        if (!scanner.hasNextLine()) return;
+        if (!scanner.hasNextLine())
+            return;
         String password = scanner.nextLine();
-        
+
         if (password.length() < 3) {
             out.println("  [X] ERROR: Password must be at least 3 characters!\n");
             return;
         }
-        
+
         out.print("  Confirm Password: ");
-        if (!scanner.hasNextLine()) return;
+        if (!scanner.hasNextLine())
+            return;
         String passwordConfirm = scanner.nextLine();
-        
+
         if (!password.equals(passwordConfirm)) {
             out.println("  [X] ERROR: Passwords do not match!\n");
             return;
         }
-        
+
         out.println("  Select Role:");
         out.println("    1. Manager");
         out.println("    2. Member");
         out.print("  Your choice (1-2): ");
-        if (!scanner.hasNextLine()) return;
+        if (!scanner.hasNextLine())
+            return;
         String roleChoice = scanner.nextLine().trim();
         String role = roleChoice.equals("1") ? "Manager" : "Member";
-        
+
         if (loginSystem.register(username, password, role)) {
             manager.saveData();
             out.println();
@@ -293,9 +309,10 @@ public class Pmanagement {
             out.println("  [X] ERROR: Registration failed! Please try again.\n");
         }
     }
-    
+
     /**
      * Activates guest mode for limited access.
+     * 
      * @return true if guest mode activated successfully
      */
     private boolean handleGuestMode() {
@@ -314,7 +331,7 @@ public class Pmanagement {
     }
 
     // ==================== PROJECT SETUP MENU ====================
-    
+
     /**
      * Displays Project Setup menu and handles user selection.
      * Options: Create Project, Manage Projects, Search Projects.
@@ -333,16 +350,16 @@ public class Pmanagement {
                 out.println("  3. Search Projects (KMP)");
                 out.println("  4. Back to Main Menu");
                 out.println();
-            out.print("Your choice: ");
+                out.print("Your choice: ");
                 out.flush();
-                
+
                 String choice = "";
                 if (scanner.hasNextLine()) {
                     choice = scanner.nextLine().trim();
                 } else {
                     break;
                 }
-                
+
                 if (choice.isEmpty()) {
                     continue;
                 }
@@ -373,7 +390,7 @@ public class Pmanagement {
     }
 
     // ==================== TASK ASSIGNMENT MENU ====================
-    
+
     /**
      * Displays Task Assignment menu and handles user selection.
      * Options: Assign Task, Manage Tasks, Dependencies, Analysis, Compression.
@@ -396,17 +413,17 @@ public class Pmanagement {
                 out.println();
                 out.print("Your choice: ");
                 out.flush();
-                
+
                 if (!scanner.hasNextLine()) {
                     break;
                 }
-                
+
                 String choice = scanner.nextLine().trim();
-                
+
                 if (choice.isEmpty()) {
                     continue;
                 }
-                
+
                 switch (choice) {
                     case "1":
                         addTaskToProject();
@@ -438,7 +455,7 @@ public class Pmanagement {
     }
 
     // ==================== PROGRESS TRACKING MENU ====================
-    
+
     /**
      * Displays Progress Tracking menu and handles user selection.
      * Options: Update Status, View Timeline.
@@ -458,17 +475,17 @@ public class Pmanagement {
                 out.println();
                 out.print("Your choice: ");
                 out.flush();
-                
+
                 if (!scanner.hasNextLine()) {
                     break;
                 }
-                
+
                 String choice = scanner.nextLine().trim();
-                
+
                 if (choice.isEmpty()) {
                     continue;
                 }
-                
+
                 switch (choice) {
                     case "1":
                         updateTaskStatus();
@@ -491,7 +508,7 @@ public class Pmanagement {
     }
 
     // ==================== REPORTING MENU ====================
-    
+
     /**
      * Displays Reporting menu and handles user selection.
      * Options: Single Report, All Reports, Dependencies.
@@ -512,17 +529,17 @@ public class Pmanagement {
                 out.println();
                 out.print("Your choice: ");
                 out.flush();
-                
+
                 if (!scanner.hasNextLine()) {
                     break;
                 }
-                
+
                 String choice = scanner.nextLine().trim();
-                
+
                 if (choice.isEmpty()) {
                     continue;
                 }
-                
+
                 switch (choice) {
                     case "1":
                         generateProjectReport();
@@ -556,14 +573,14 @@ public class Pmanagement {
         out.println("\n  +============================================================+");
         out.println("  |                     PROJECTS                               |");
         out.println("  +============================================================+");
-        
+
         if (manager.getProjects().isEmpty()) {
             out.println("  |  No projects found yet.                                   |");
             out.println("  |  Create a new project from Project Setup menu.            |");
         } else {
             for (Project p : manager.getProjects()) {
                 String line = String.format("  |  [%d] %-20s | Tasks: %-3d | %s",
-                        p.getId(), 
+                        p.getId(),
                         truncate(p.getProjectName(), 20),
                         p.getTasks().size(),
                         truncate(p.getDescription(), 15));
@@ -582,20 +599,20 @@ public class Pmanagement {
         out.println("\n  --- CREATE NEW PROJECT ---");
         out.print("  Project Name: ");
         out.flush();
-        
+
         try {
-        String name = scanner.nextLine().trim();
-        
-        if (name.isEmpty()) {
+            String name = scanner.nextLine().trim();
+
+            if (name.isEmpty()) {
                 out.println("  [X] ERROR: Project name cannot be empty!\n");
-            return;
-        }
-        
+                return;
+            }
+
             out.print("  Project Description: ");
             out.flush();
-        String desc = scanner.nextLine().trim();
-        
-        manager.createProject(name, desc.isEmpty() ? "No description" : desc);
+            String desc = scanner.nextLine().trim();
+
+            manager.createProject(name, desc.isEmpty() ? "No description" : desc);
             manager.saveData();
             out.println("  [OK] Project created successfully: " + name);
         } catch (Exception e) {
@@ -616,40 +633,42 @@ public class Pmanagement {
             out.println("\n  [!] You must create a project first.");
             return;
         }
-        
+
         listProjects();
         out.println("\n  --- ADD TASK TO PROJECT ---");
         out.print("  Project ID: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             Project p = manager.getProjectById(projectId);
-            
+
             if (p == null) {
                 out.println("  [X] ERROR: Project not found!\n");
                 return;
             }
-            
+
             out.print("  Task Name: ");
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String taskName = scanner.nextLine().trim();
-            
+
             if (taskName.isEmpty()) {
                 out.println("  [X] ERROR: Task name cannot be empty!\n");
                 return;
             }
-            
+
             manager.addTaskToProject(projectId, taskName);
             out.println("  [OK] Task added successfully: " + taskName);
-            
+
         } catch (NumberFormatException e) {
             out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
@@ -664,60 +683,63 @@ public class Pmanagement {
             out.println("\n  [!] You must create a project first.");
             return;
         }
-        
+
         listProjects();
         out.println("\n  --- ADD TASK DEPENDENCY ---");
         out.print("  Project ID: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             Project p = manager.getProjectById(projectId);
-            
+
             if (p == null) {
                 out.println("  [X] ERROR: Project not found!\n");
                 return;
             }
-            
+
             if (p.getTasks().isEmpty()) {
                 out.println("  [!] No tasks in this project yet.\n");
                 return;
             }
-            
+
             // Show tasks
             out.println("\n  Tasks in Project:");
             for (Task t : p.getTasks()) {
                 out.println("    [" + t.getId() + "] " + t.getName());
             }
-            
+
             out.print("\n  Target Task ID (dependent): ");
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String targetInput = scanner.nextLine().trim();
             if (targetInput.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
             int targetId = Integer.parseInt(targetInput);
-            
+
             out.print("  Source Task ID (dependency): ");
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String sourceInput = scanner.nextLine().trim();
             if (sourceInput.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
             int sourceId = Integer.parseInt(sourceInput);
-            
+
             manager.addDependency(projectId, targetId, sourceId);
             out.println("  [OK] Dependency added: Task " + targetId + " -> Task " + sourceId);
-            
+
         } catch (NumberFormatException e) {
             out.println("  [X] ERROR: Please enter a valid ID!\n");
         }
@@ -732,38 +754,39 @@ public class Pmanagement {
             out.println("\n  [!] No projects found yet.");
             return;
         }
-        
+
         listProjects();
         out.print("\n  Project ID: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             Project p = manager.getProjectById(projectId);
-            
+
             if (p == null) {
                 out.println("  [X] ERROR: Project not found!\n");
                 return;
             }
-            
+
             out.println("\n  +============================================================+");
             out.println("  |  PROJECT: " + padRight(p.getProjectName(), 48) + "|");
             out.println("  +============================================================+");
-            
+
             if (p.getTasks().isEmpty()) {
                 out.println("  |  No tasks in this project yet.                           |");
             } else {
                 for (Task t : p.getTasks()) {
                     String deps = t.getDependencies().isEmpty() ? "-" : t.getDependencies().toString();
                     String line = String.format("  |  [%d] %-20s | Status: %-10s | Dep: %s",
-                            t.getId(), 
+                            t.getId(),
                             truncate(t.getName(), 20),
                             t.getStatus(),
                             truncate(deps, 10));
@@ -771,7 +794,7 @@ public class Pmanagement {
                 }
             }
             out.println("  +============================================================+");
-            
+
         } catch (NumberFormatException e) {
             out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
@@ -786,19 +809,20 @@ public class Pmanagement {
             out.println("\n  [!] No projects found yet.");
             return;
         }
-        
+
         listProjects();
         out.print("\n  Project ID to analyze: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             out.println("\n  --- SCC ANALYSIS (Strongly Connected Components) ---");
             out.println("  This analysis detects circular dependencies (deadlock) between tasks.\n");
@@ -815,30 +839,32 @@ public class Pmanagement {
     private void searchProjects() {
         out.println("\n  --- SEARCH PROJECTS (KMP Algorithm) ---");
         out.print("  Search term: ");
-        if (!scanner.hasNextLine()) return;
+        if (!scanner.hasNextLine())
+            return;
         String searchTerm = scanner.nextLine().trim();
-        
+
         if (searchTerm.isEmpty()) {
             out.println("  [X] ERROR: Search term cannot be empty!\n");
             return;
         }
-        
+
         KmpAlgorithm kmp = new KmpAlgorithm();
         DoublyLinkedList<Project> projectList = new DoublyLinkedList<>();
         for (Project p : manager.getProjects()) {
             projectList.add(p);
         }
-        
+
         java.util.List<Project> results = kmp.searchProjects(projectList, searchTerm);
-        
+
         out.println("\n  +============================================================+");
         out.println("  |                  SEARCH RESULTS                            |");
         out.println("  +============================================================+");
-        
+
         if (results.isEmpty()) {
             out.println("  |  No results found for '" + searchTerm + "'.                        |");
         } else {
-            out.println("  |  " + results.size() + " result(s) found for '" + searchTerm + "':                        |");
+            out.println(
+                    "  |  " + results.size() + " result(s) found for '" + searchTerm + "':                        |");
             out.println("  +------------------------------------------------------------+");
             for (Project p : results) {
                 String line = String.format("  |  [%d] %s - %s", p.getId(), p.getProjectName(), p.getDescription());
@@ -857,61 +883,64 @@ public class Pmanagement {
             out.println("\n  [!] You must create a project first.");
             return;
         }
-        
+
         listProjects();
         out.println("\n  --- UPDATE TASK STATUS ---");
         out.print("  Project ID: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             Project p = manager.getProjectById(projectId);
-            
+
             if (p == null) {
                 out.println("  [X] ERROR: Project not found!\n");
                 return;
             }
-            
+
             if (p.getTasks().isEmpty()) {
                 out.println("  [!] No tasks in this project yet.\n");
                 return;
             }
-            
+
             // Show tasks
             out.println("\n  Tasks in Project:");
             for (Task t : p.getTasks()) {
                 out.println("    [" + t.getId() + "] " + t.getName() + " - Status: " + t.getStatus());
             }
-            
+
             out.print("\n  Task ID to update: ");
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String taskInput = scanner.nextLine().trim();
             if (taskInput.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
             int taskId = Integer.parseInt(taskInput);
-            
+
             out.println("\n  Select new status:");
             out.println("    1. Pending");
             out.println("    2. In Progress");
             out.println("    3. Completed");
             out.print("  Your choice (1-3): ");
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String statusChoice = scanner.nextLine().trim();
-            
+
             if (statusChoice.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             String newStatus;
             switch (statusChoice) {
                 case "1":
@@ -927,18 +956,18 @@ public class Pmanagement {
                     out.println("  [X] ERROR: Invalid status selection!\n");
                     return;
             }
-            
+
             if (manager.updateTaskStatus(projectId, taskId, newStatus)) {
                 out.println("  [OK] Task status updated successfully: " + newStatus);
             } else {
                 out.println("  [X] ERROR: Task not found or update failed!\n");
             }
-            
+
         } catch (NumberFormatException e) {
             out.println("  [X] ERROR: Please enter a valid ID!\n");
         }
     }
-    
+
     /**
      * Displays progress timeline (Gantt chart style) for a project.
      */
@@ -947,26 +976,27 @@ public class Pmanagement {
             out.println("\n  [!] No projects found yet.");
             return;
         }
-        
+
         listProjects();
         out.print("\n  Project ID: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             manager.viewProgressTimeline(projectId);
         } catch (NumberFormatException e) {
             out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
     }
-    
+
     /**
      * Generates a detailed text report for a single project.
      */
@@ -975,26 +1005,27 @@ public class Pmanagement {
             out.println("\n  [!] No projects found yet.");
             return;
         }
-        
+
         listProjects();
         out.print("\n  Project ID: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             manager.generateProjectReport(projectId);
         } catch (NumberFormatException e) {
             out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
     }
-    
+
     /**
      * Generates detailed reports for all existing projects.
      */
@@ -1003,21 +1034,21 @@ public class Pmanagement {
             out.println("\n  [!] No projects found yet.");
             return;
         }
-        
+
         out.println("\n  +============================================================+");
         out.println("  |              ALL PROJECT REPORTS                          |");
         out.println("  +============================================================+");
-        
+
         for (Project p : manager.getProjects()) {
             out.println("\n  --- Project: " + p.getProjectName() + " (ID: " + p.getId() + ") ---");
             manager.generateProjectReport(p.getId());
         }
-        
+
         out.println("\n  +============================================================+");
         out.println("  |  [OK] All project reports generated successfully.         |");
         out.println("  +============================================================+");
     }
-    
+
     /**
      * Visualizes project dependencies using BFS/DFS.
      * Shows which tasks depend on which others.
@@ -1027,60 +1058,61 @@ public class Pmanagement {
             out.println("\n  [!] No projects found yet.");
             return;
         }
-        
+
         listProjects();
         out.print("\n  Project ID: ");
-        
+
         try {
-            if (!scanner.hasNextLine()) return;
+            if (!scanner.hasNextLine())
+                return;
             String input = scanner.nextLine().trim();
-            
+
             if (input.isEmpty()) {
                 out.println("  [!] No input provided. Returning to menu...\n");
                 return;
             }
-            
+
             int projectId = Integer.parseInt(input);
             Project p = manager.getProjectById(projectId);
-            
+
             if (p == null) {
                 out.println("  [X] ERROR: Project not found!\n");
                 return;
             }
-            
+
             if (p.getTasks().isEmpty()) {
                 out.println("  [!] No tasks in this project yet.\n");
                 return;
             }
-            
+
             out.println("\n  +============================================================+");
             out.println("  |  PROJECT DEPENDENCIES (BFS/DFS Analysis)                 |");
             out.println("  +============================================================+");
             out.println("  |  Project: " + padRight(p.getProjectName(), 48) + "|");
             out.println("  +------------------------------------------------------------+");
-            
+
             BfsAndDfs graph = new BfsAndDfs();
             for (Task t : p.getTasks()) {
                 for (Integer depId : t.getDependencies()) {
                     graph.addEdge(t.getId(), depId);
                 }
             }
-            
+
             if (p.getTasks().size() > 0) {
                 out.println("  |  Task Dependencies:                                      |");
                 for (Task t : p.getTasks()) {
                     if (!t.getDependencies().isEmpty()) {
                         String deps = t.getDependencies().toString();
-                        out.println("  |    Task [" + t.getId() + "] " + padRight(truncate(t.getName(), 20), 20) + 
-                                   " depends on: " + padRight(deps, 20) + "|");
+                        out.println("  |    Task [" + t.getId() + "] " + padRight(truncate(t.getName(), 20), 20) +
+                                " depends on: " + padRight(deps, 20) + "|");
                     }
                 }
             } else {
                 out.println("  |  No dependencies found in this project.                 |");
             }
-            
+
             out.println("  +============================================================+");
-            
+
         } catch (NumberFormatException e) {
             out.println("  [X] ERROR: Please enter a valid project ID!\n");
         }
@@ -1093,19 +1125,20 @@ public class Pmanagement {
     private void compressData() {
         out.println("\n  --- HUFFMAN COMPRESSION ---");
         out.print("  Enter text to compress: ");
-        if (!scanner.hasNextLine()) return;
+        if (!scanner.hasNextLine())
+            return;
         String text = scanner.nextLine();
-        
+
         if (text.isEmpty()) {
             out.println("  [X] ERROR: Text cannot be empty!\n");
             return;
         }
-        
+
         HuffmanCoding huffman = new HuffmanCoding();
         String compressed = huffman.compress(text);
         String decompressed = huffman.decompress(compressed);
         double ratio = huffman.getCompressionRatio(text, compressed);
-        
+
         out.println("\n  +============================================================+");
         out.println("  |              HUFFMAN COMPRESSION RESULT                    |");
         out.println("  +============================================================+");
@@ -1116,18 +1149,34 @@ public class Pmanagement {
         out.println("  |  Original Size:     " + padRight(text.length() * 8 + " bit", 37) + "|");
         out.println("  |  Compressed:        " + padRight(compressed.length() + " bit", 37) + "|");
         out.println("  |  Compression Ratio: " + padRight(String.format("%.2f%%", ratio), 37) + "|");
-        out.println("  |  Verification:      " + padRight(text.equals(decompressed) ? "SUCCESS [OK]" : "FAILED [X]", 37) + "|");
+        out.println("  |  Verification:      " + padRight(text.equals(decompressed) ? "SUCCESS [OK]" : "FAILED [X]", 37)
+                + "|");
         out.println("  +============================================================+");
     }
 
-    // Helper methods
+    /**
+     * Pads a string to the right with spaces.
+     * 
+     * @param s String to pad
+     * @param n Total length
+     * @return Padded string
+     */
     private String padRight(String s, int n) {
-        if (s == null) s = "";
+        if (s == null)
+            s = "";
         return String.format("%-" + n + "s", s);
     }
-    
+
+    /**
+     * Truncates a string to maximum length.
+     * 
+     * @param s      String to truncate
+     * @param maxLen Maximum length
+     * @return Truncated string with ellipsis if needed
+     */
     private String truncate(String s, int maxLen) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.length() <= maxLen ? s : s.substring(0, maxLen - 3) + "...";
     }
 }

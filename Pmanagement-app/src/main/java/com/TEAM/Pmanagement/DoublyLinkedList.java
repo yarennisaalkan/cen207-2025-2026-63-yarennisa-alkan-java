@@ -11,14 +11,21 @@ import java.util.NoSuchElementException;
  * @param <T> Generic type parameter
  */
 public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
+    /** Serialization version UID for binary file compatibility */
     private static final long serialVersionUID = 1L;
 
-    private Node<T> head; // Head of the list
-    private Node<T> tail; // Tail of the list
-    private int size;     // Element count
+    /** Reference to the first node (head) of the list */
+    private Node<T> head;
+
+    /** Reference to the last node (tail) of the list */
+    private Node<T> tail;
+
+    /** Current number of elements in the list */
+    private int size;
 
     /**
      * Constructs an empty doubly linked list.
+     * Head and tail are set to null, size is 0.
      */
     public DoublyLinkedList() {
         this.head = null;
@@ -28,6 +35,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Add element to list (Adds to end)
+     * 
      * @param data Data to add
      */
     public void add(T data) {
@@ -44,6 +52,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Adds element to the beginning of the list
+     * 
      * @param data Data to add
      */
     public void addFirst(T data) {
@@ -60,14 +69,15 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Adds element at a specific index
+     * 
      * @param index Index
-     * @param data Data to add
+     * @param data  Data to add
      */
     public void addAt(int index, T data) {
         if (index < 0 || index > size) {
             throw new IndexOutOfBoundsException("Invalid index: " + index);
         }
-        
+
         if (index == 0) {
             addFirst(data);
         } else if (index == size) {
@@ -85,6 +95,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Remove element from list
+     * 
      * @param data Data to remove
      * @return true if successful
      */
@@ -92,11 +103,15 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
         Node<T> current = head;
         while (current != null) {
             if (current.data.equals(data)) {
-                if (current.prev != null) current.prev.next = current.next;
-                else head = current.next; // If deleting from beginning
+                if (current.prev != null)
+                    current.prev.next = current.next;
+                else
+                    head = current.next; // If deleting from beginning
 
-                if (current.next != null) current.next.prev = current.prev;
-                else tail = current.prev; // If deleting from end
+                if (current.next != null)
+                    current.next.prev = current.prev;
+                else
+                    tail = current.prev; // If deleting from end
 
                 size--;
                 return true;
@@ -108,6 +123,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Removes element from beginning
+     * 
      * @return Removed element
      */
     public T removeFirst() {
@@ -127,6 +143,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Removes element from end
+     * 
      * @return Removed element
      */
     public T removeLast() {
@@ -146,6 +163,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Removes element at specific index
+     * 
      * @param index Index
      * @return Removed element
      */
@@ -153,7 +171,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
         if (index < 0 || index >= size) {
             throw new IndexOutOfBoundsException("Invalid index: " + index);
         }
-        
+
         if (index == 0) {
             return removeFirst();
         } else if (index == size - 1) {
@@ -169,6 +187,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Returns element at specific index
+     * 
      * @param index Index
      * @return Element
      */
@@ -178,6 +197,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Returns first element
+     * 
      * @return First element
      */
     public T getFirst() {
@@ -189,6 +209,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Returns last element
+     * 
      * @return Last element
      */
     public T getLast() {
@@ -200,8 +221,9 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Updates element at specific index
+     * 
      * @param index Index
-     * @param data New data
+     * @param data  New data
      */
     public void set(int index, T data) {
         getNodeAt(index).data = data;
@@ -209,6 +231,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Checks if element exists in list
+     * 
      * @param data Data to search for
      * @return true if exists
      */
@@ -225,6 +248,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Returns index of element
+     * 
      * @param data Data to search for
      * @return Index (-1 if not found)
      */
@@ -256,14 +280,14 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
     public void reverse() {
         Node<T> current = head;
         Node<T> temp = null;
-        
+
         while (current != null) {
             temp = current.prev;
             current.prev = current.next;
             current.next = temp;
             current = current.prev;
         }
-        
+
         // Swap head and tail
         temp = head;
         head = tail;
@@ -272,6 +296,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Converts list to array
+     * 
      * @return Array
      */
     @SuppressWarnings("unchecked")
@@ -298,7 +323,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
         if (index < 0 || index >= size) {
             throw new IndexOutOfBoundsException("Invalid index: " + index);
         }
-        
+
         Node<T> current;
         if (index < size / 2) {
             // Iterate from beginning
@@ -318,15 +343,21 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Returns the number of elements in this list.
+     * 
      * @return The size of the list
      */
-    public int size() { return size; }
-    
+    public int size() {
+        return size;
+    }
+
     /**
      * Checks if the list is empty.
+     * 
      * @return true if the list contains no elements
      */
-    public boolean isEmpty() { return size == 0; }
+    public boolean isEmpty() {
+        return size == 0;
+    }
 
     // Iterator to enable foreach loop
     @Override
@@ -343,14 +374,15 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
             @Override
             public T next() {
-                if (!hasNext()) throw new NoSuchElementException();
+                if (!hasNext())
+                    throw new NoSuchElementException();
                 lastReturned = current;
                 T data = current.data;
                 current = current.next;
                 canRemove = true;
                 return data;
             }
-            
+
             @Override
             public void remove() {
                 if (!canRemove) {
@@ -359,22 +391,22 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
                 if (lastReturned == null) {
                     throw new IllegalStateException();
                 }
-                
+
                 Node<T> toRemove = lastReturned;
                 canRemove = false;
-                
+
                 if (toRemove.prev != null) {
                     toRemove.prev.next = toRemove.next;
                 } else {
                     head = toRemove.next;
                 }
-                
+
                 if (toRemove.next != null) {
                     toRemove.next.prev = toRemove.prev;
                 } else {
                     tail = toRemove.prev;
                 }
-                
+
                 size--;
             }
         };
@@ -382,6 +414,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
     /**
      * Returns reverse iterator
+     * 
      * @return Reverse iterator
      */
     public Iterator<T> reverseIterator() {
@@ -395,7 +428,8 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
 
             @Override
             public T next() {
-                if (!hasNext()) throw new NoSuchElementException();
+                if (!hasNext())
+                    throw new NoSuchElementException();
                 T data = current.data;
                 current = current.prev;
                 return data;
@@ -419,31 +453,57 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
         return sb.toString();
     }
 
-    // ==================== XOR LINKED LIST (SIMULATED) ====================
-    
     /**
      * XOR Linked List simulation.
      * Since real XOR pointer arithmetic cannot be done in Java,
      * we use an index-based simulation here.
      * Designed for memory-efficient bidirectional traversal.
      * 
-     * @param <E> Generic type
+     * @param <E> Generic type parameter for elements
      */
     public static class XORLinkedList<E> implements Serializable, Iterable<E> {
+        /** Serialization version UID for binary file compatibility */
         private static final long serialVersionUID = 1L;
-        
+
+        /** Internal storage for all nodes */
         private java.util.ArrayList<XORNode<E>> nodes;
+
+        /** Index of the head node, -1 if list is empty */
         private int headIndex;
+
+        /** Index of the tail node, -1 if list is empty */
         private int tailIndex;
+
+        /** Current number of elements in the list */
         private int size;
-        
+
+        /**
+         * Inner class representing a node in the XOR linked list.
+         * Stores data and simulated XOR pointer information.
+         * 
+         * @param <E> Generic type parameter for node data
+         */
         private static class XORNode<E> implements Serializable {
+            /** Serialization version UID for binary file compatibility */
             private static final long serialVersionUID = 1L;
+
+            /** The data stored in this node */
             E data;
-            int xorPtr; // prev XOR next (simulation: prev + next)
+
+            /** Simulated XOR pointer (prev XOR next) */
+            int xorPtr;
+
+            /** Index of previous node, -1 if none */
             int prev;
+
+            /** Index of next node, -1 if none */
             int next;
-            
+
+            /**
+             * Constructs a new XOR node with the given data.
+             * 
+             * @param data The data to store
+             */
             XORNode(E data) {
                 this.data = data;
                 this.xorPtr = 0;
@@ -451,62 +511,68 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
                 this.next = -1;
             }
         }
-        
+
+        /**
+         * Constructs an empty XOR linked list.
+         */
         public XORLinkedList() {
             this.nodes = new java.util.ArrayList<>();
             this.headIndex = -1;
             this.tailIndex = -1;
             this.size = 0;
         }
-        
+
         /**
          * Adds element to end
+         * 
          * @param data Data to add
          */
         public void add(E data) {
             XORNode<E> newNode = new XORNode<>(data);
             int newIndex = nodes.size();
             nodes.add(newNode);
-            
+
             if (headIndex == -1) {
                 headIndex = tailIndex = newIndex;
             } else {
                 XORNode<E> tailNode = nodes.get(tailIndex);
                 tailNode.next = newIndex;
                 tailNode.xorPtr = tailNode.prev ^ newIndex;
-                
+
                 newNode.prev = tailIndex;
                 newNode.xorPtr = tailIndex ^ (-1);
                 tailIndex = newIndex;
             }
             size++;
         }
-        
+
         /**
          * Adds element to beginning
+         * 
          * @param data Data to add
          */
         public void addFirst(E data) {
             XORNode<E> newNode = new XORNode<>(data);
             int newIndex = nodes.size();
             nodes.add(newNode);
-            
+
             if (headIndex == -1) {
                 headIndex = tailIndex = newIndex;
             } else {
                 XORNode<E> headNode = nodes.get(headIndex);
                 headNode.prev = newIndex;
                 headNode.xorPtr = newIndex ^ headNode.next;
-                
+
                 newNode.next = headIndex;
                 newNode.xorPtr = (-1) ^ headIndex;
                 headIndex = newIndex;
             }
             size++;
         }
-        
+
         /**
          * Returns element
+         * 
          * @param index Index
          * @return Element
          */
@@ -514,27 +580,28 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
             if (index < 0 || index >= size) {
                 throw new IndexOutOfBoundsException("Invalid index: " + index);
             }
-            
+
             int currentIndex = headIndex;
             for (int i = 0; i < index; i++) {
                 currentIndex = nodes.get(currentIndex).next;
             }
-            
+
             return nodes.get(currentIndex).data;
         }
-        
+
         /**
          * Removes element from beginning
+         * 
          * @return Removed element
          */
         public E removeFirst() {
             if (size == 0) {
                 throw new NoSuchElementException("List is empty!");
             }
-            
+
             XORNode<E> headNode = nodes.get(headIndex);
             E data = headNode.data;
-            
+
             if (size == 1) {
                 headIndex = tailIndex = -1;
             } else {
@@ -544,23 +611,24 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
                 nextNode.xorPtr = (-1) ^ nextNode.next;
                 headIndex = nextIndex;
             }
-            
+
             size--;
             return data;
         }
-        
+
         /**
          * Removes element from end
+         * 
          * @return Removed element
          */
         public E removeLast() {
             if (size == 0) {
                 throw new NoSuchElementException("List is empty!");
             }
-            
+
             XORNode<E> tailNode = nodes.get(tailIndex);
             E data = tailNode.data;
-            
+
             if (size == 1) {
                 headIndex = tailIndex = -1;
             } else {
@@ -570,27 +638,29 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
                 prevNode.xorPtr = prevNode.prev ^ (-1);
                 tailIndex = prevIndex;
             }
-            
+
             size--;
             return data;
         }
-        
+
         /**
          * Element count
+         * 
          * @return Size
          */
         public int size() {
             return size;
         }
-        
+
         /**
          * Is list empty
+         * 
          * @return true if empty
          */
         public boolean isEmpty() {
             return size == 0;
         }
-        
+
         /**
          * Forward iterator
          */
@@ -598,15 +668,16 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
         public Iterator<E> iterator() {
             return new Iterator<E>() {
                 int currentIndex = headIndex;
-                
+
                 @Override
                 public boolean hasNext() {
                     return currentIndex != -1;
                 }
-                
+
                 @Override
                 public E next() {
-                    if (!hasNext()) throw new NoSuchElementException();
+                    if (!hasNext())
+                        throw new NoSuchElementException();
                     XORNode<E> node = nodes.get(currentIndex);
                     E data = node.data;
                     currentIndex = node.next;
@@ -614,23 +685,25 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
                 }
             };
         }
-        
+
         /**
          * Backward iterator (bidirectional traversal)
+         * 
          * @return Reverse iterator
          */
         public Iterator<E> reverseIterator() {
             return new Iterator<E>() {
                 int currentIndex = tailIndex;
-                
+
                 @Override
                 public boolean hasNext() {
                     return currentIndex != -1;
                 }
-                
+
                 @Override
                 public E next() {
-                    if (!hasNext()) throw new NoSuchElementException();
+                    if (!hasNext())
+                        throw new NoSuchElementException();
                     XORNode<E> node = nodes.get(currentIndex);
                     E data = node.data;
                     currentIndex = node.prev;
@@ -638,9 +711,10 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
                 }
             };
         }
-        
+
         /**
          * Shows memory usage
+         * 
          * @return Memory usage information
          */
         public String getMemoryInfo() {
@@ -649,7 +723,7 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
             return String.format("XORLinkedList{size=%d, nodes=%d, theoreticalPointers=%d}",
                     size, nodes.size(), size);
         }
-        
+
         @Override
         public String toString() {
             StringBuilder sb = new StringBuilder();
