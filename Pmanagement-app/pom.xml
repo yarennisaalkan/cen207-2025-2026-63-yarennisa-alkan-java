@@ -10,7 +10,7 @@
 	<packaging>jar</packaging>
 
 	<name>Simple Project Management Tool</name>
-	<description>Java-based professional project management tool using SCC algorithm and Double Linked List.</description>
+	<description>Java-based professional project management tool using 12 algorithms.</description>
 	<url>https://github.com/team/ce205-final-project</url>
 	<inceptionYear>2025</inceptionYear>
 	
@@ -247,4 +247,31 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<reporting>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-report-plugin</artifactId>
+				<version>2.22.2</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-project-info-reports-plugin</artifactId>
+				<version>3.1.2</version>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.10</version>
+				<reportSets>
+					<reportSet>
+						<reports>
+							<report>report</report>
+						</reports>
+					</reportSet>
+				</reportSets>
+			</plugin>
+		</plugins>
+	</reporting>
 </project>
