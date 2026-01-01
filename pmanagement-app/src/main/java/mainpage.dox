@@ -1,0 +1,48 @@
+/**
+ * @mainpage Simple Project Management Tool Documentation
+ * 
+ * @section intro Introduction
+ * 
+ * This is a Java-based professional project management tool that implements 12 different algorithms
+ * and data structures for efficient task management, scheduling, and resource optimization.
+ * 
+ * @section features Key Features
+ * 
+ * - **User Authentication**: Secure login and registration system
+ * - **Project Management**: Create, update, delete, and track projects
+ * - **Task Scheduling**: Priority-based task management using Heap data structure
+ * - **Graph Algorithms**: BFS, DFS, and SCC for dependency analysis
+ * - **Search Algorithms**: KMP algorithm for efficient text searching
+ * - **Data Compression**: Huffman coding for file compression
+ * - **Data Structures**: B-Tree, Hash Table, Doubly Linked List, Stack, Queue, Sparse Matrix
+ * 
+ * @section algorithms Implemented Algorithms
+ * 
+ * 1. **Doubly Linked List** - Task and project management
+ * 2. **Stack & Queue** - Operation history and task scheduling
+ * 3. **BFS (Breadth-First Search)** - Level-order traversal
+ * 4. **DFS (Depth-First Search)** - Deep traversal operations
+ * 5. **SCC (Strongly Connected Components)** - Dependency analysis
+ * 6. **Heap** - Priority queue for task prioritization
+ * 7. **Hash Table** - Fast data lookup
+ * 8. **KMP Algorithm** - String pattern matching
+ * 9. **Huffman Coding** - Data compression
+ * 10. **B-Tree** - Efficient data storage and retrieval
+ * 11. **Sparse Matrix** - Memory-efficient matrix operations
+ * 12. **File Operations** - Persistent data storage
+ * 
+ * @section team Development Team
+ * 
+ * - Muhammed Emin Seker
+ * - Ahmet Eren Yuksel
+ * - Yaren Nisa Alkan
+ * - Habibe Kol
+ * 
+ * @section links Quick Links
+ * 
+ * - @ref com.TEAM.Pmanagement "Main Package Documentation"
+ * 
+ * @author RTEU Software Engineering Team
+ * @version 1.0-SNAPSHOT
+ * @date 2025
+ */
