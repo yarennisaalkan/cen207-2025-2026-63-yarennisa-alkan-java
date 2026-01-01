@@ -19,7 +19,7 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     /** Serialization version UID */
     private static final long serialVersionUID = 1L;
     
-    /** Default tree order (maximum children per node). Defaults to 4. */
+    /** Default tree order (maximum childrens per node). Defaults to 4. */
     private static final int DEFAULT_ORDER = 4;
     
     /** Root node of the B+ tree. Starts as a leaf node. */
