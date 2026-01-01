@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="PManagement Tool">
+<project name="Pmanagement-app"
+         xmlns="http://maven.apache.org/DECORATION/1.8.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/DECORATION/1.8.0 https://maven.apache.org/xsd/decoration-1.8.0.xsd">
 
   <skin>
     <groupId>org.apache.maven.skins</groupId>
@@ -8,24 +11,58 @@
   </skin>
 
   <bannerLeft>
-    <name>PManagement Tool</name>
+    <name>Simple Project Management Tool</name>
     <src>images/rteu_logo.jpg</src>
     <href>index.html</href>
   </bannerLeft>
+
+  <bannerRight>
+    <src>images/rteu_logo.jpg</src>
+    <href>https://www.erdogan.edu.tr</href>
+  </bannerRight>
 
   <publishDate position="right"/>
   <version position="right"/>
 
   <body>
-    <menu name="Ana Menu">
-      <item name="Hakkinda" href="index.html"/>
-      <item name="Proje Bilgileri" href="project-info.html"/>
+    <breadcrumbs>
+      <item name="Pmanagement App" href="index.html"/>
+    </breadcrumbs>
+
+    <menu name="Overview">
+      <item name="Introduction" href="index.html"/>
+      <item name="README.md" href="readme.html"/>
+      <item name="Overview Markdown" href="overview.html"/>
+      <item name="Project Info" href="project-info.html"/>
+      <item name="Project Summary" href="summary.html"/>
+      <item name="Project Team" href="team.html"/>
+      <item name="GitHub Repository" href="https://github.com/team/ce205-final-project"/>
     </menu>
 
-    <menu name="Dokumantasyon ve Testler">
-      <item name="JavaDoc (API)" href="apidocs/index.html"/>
-      <item name="Test Raporu" href="surefire-report.html"/>
-      <item name="Kod Kapsama (JaCoCo)" href="jacoco/index.html"/>
+    <menu name="Development">
+      <item name="Source Code" href="https://github.com/team/ce205-final-project"/>
+      <item name="Dependencies" href="dependencies.html"/>
+      <item name="Issue Tracker" href="https://github.com/team/ce205-final-project/issues"/>
+      <item name="Distribution Management" href="distribution-management.html"/>
     </menu>
+
+    <menu name="Build">
+      <item name="CI Management" href="ci-management.html"/>
+      <item name="Build Dependencies" href="dependencies.html"/>
+      <item name="Plugin Management" href="plugin-management.html"/>
+      <item name="Build Plugins" href="plugins.html"/>
+    </menu>
+
+    <menu name="Test Coverage">
+      <item name="JaCoCo Report" href="jacoco/index.html"/>
+      <item name="Report Generator" href="surefire-report.html"/>
+    </menu>
+
+    <menu name="Document Coverage">
+      <item name="Doxygen Report" href="doxygen/html/index.html"/>
+      <item name="Coverxygen Report" href="coverxygen/index.html"/>
+    </menu>
+
+    <menu ref="reports"/>
   </body>
 </project>
