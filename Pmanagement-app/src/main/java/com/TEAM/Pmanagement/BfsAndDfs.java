@@ -1,3 +1,7 @@
+/**
+ * @file BfsAndDfs.java
+ * @brief BFS and DFS graph algorithm implementations.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -8,14 +12,18 @@ import java.util.*;
  * Used to analyze project dependencies and task ordering.
  */
 public class BfsAndDfs implements Serializable {
+    /** Serial version UID. */
     private static final long serialVersionUID = 1L;
     
-    // Graph structure: Adjacency list for each vertex
+    /** Graph structure: Adjacency list for each vertex */
     private Map<Integer, List<Integer>> adjacencyList;
+    
+    /** Number of vertices in the graph */
     private int vertexCount;
     
     /**
-     * Creates empty graph
+     * Creates empty graph.
+     * Initializes an empty adjacency list.
      */
     public BfsAndDfs() {
         this.adjacencyList = new HashMap<>();
@@ -467,6 +475,10 @@ public class BfsAndDfs implements Serializable {
         return adjacencyList.containsKey(vertex);
     }
     
+    /**
+     * Returns string representation of the graph.
+     * @return String representation.
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();

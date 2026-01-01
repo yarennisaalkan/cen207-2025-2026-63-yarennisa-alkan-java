@@ -1,0 +1,58 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< com.TEAM.Pmanagement:Pmanagement-app >----------------
+[INFO] Building Simple Project Management Tool 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.10:prepare-agent (prepare-agent) @ Pmanagement-app ---
+[INFO] argLine set to -javaagent:C:\\Users\\YarenNisa\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.10\\org.jacoco.agent-0.8.10-runtime.jar=destfile=C:\\Users\\YarenNisa\\Desktop\\95coverage-java\\Pmanagement-app\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ Pmanagement-app ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ Pmanagement-app ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ Pmanagement-app ---
+[INFO] skip non existing resourceDirectory C:\Users\YarenNisa\Desktop\95coverage-java\Pmanagement-app\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ Pmanagement-app ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ Pmanagement-app ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.TEAM.Pmanagement.AdditionalCoverageTest
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.203 s <<< FAILURE! - in com.TEAM.Pmanagement.AdditionalCoverageTest
+[ERROR] testBTreeBasicOperations(com.TEAM.Pmanagement.AdditionalCoverageTest)  Time elapsed: 0.02 s  <<< FAILURE!
+java.lang.AssertionError: expected:<0> but was:<1>
+	at com.TEAM.Pmanagement.AdditionalCoverageTest.testBTreeBasicOperations(AdditionalCoverageTest.java:181)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   AdditionalCoverageTest.testBTreeBasicOperations:181 expected:<0> but was:<1>
+[INFO] 
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.134 s
+[INFO] Finished at: 2026-01-01T00:14:11+03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project Pmanagement-app: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\YarenNisa\Desktop\95coverage-java\Pmanagement-app\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,3 +1,7 @@
+/**
+ * @file KmpAlgorithm.java
+ * @brief Knuth-Morris-Pratt string searching algorithm source file.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -10,6 +14,7 @@ import java.util.List;
  * Time Complexity: O(n + m) - n: text length, m: pattern length
  */
 public class KmpAlgorithm implements Serializable {
+    /** Serial version UID. */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -366,6 +371,10 @@ public class KmpAlgorithm implements Serializable {
         return s1.substring(endIndex - maxLength, endIndex);
     }
     
+    /**
+     * Returns string representation.
+     * @return String representation.
+     */
     @Override
     public String toString() {
         return "KmpAlgorithm - Fast String Search";

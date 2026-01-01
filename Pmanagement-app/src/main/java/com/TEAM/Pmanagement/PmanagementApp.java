@@ -1,3 +1,7 @@
+/**
+ * @file PmanagementApp.java
+ * @brief Application entry point.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.IOException;

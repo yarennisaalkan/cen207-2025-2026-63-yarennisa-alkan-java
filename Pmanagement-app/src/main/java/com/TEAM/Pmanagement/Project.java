@@ -1,3 +1,7 @@
+/**
+ * @file Project.java
+ * @brief Project entity class.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;

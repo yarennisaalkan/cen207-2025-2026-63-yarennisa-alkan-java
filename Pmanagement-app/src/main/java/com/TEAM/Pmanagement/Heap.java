@@ -1,3 +1,7 @@
+/**
+ * @file Heap.java
+ * @brief Heap data structure implementation (Min-Heap and Max-Heap).
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -12,9 +16,12 @@ import java.util.NoSuchElementException;
  * @param <T> Generic type that must be Comparable
  */
 public class Heap<T extends Comparable<T>> implements Serializable {
+    /** Serial version UID. */
     private static final long serialVersionUID = 1L;
     
+    /** Internal array list storing heap elements */
     private List<T> heap;
+    /** Flag indicating if this is a min-heap (true) or max-heap (false) */
     private boolean isMinHeap;
     
     /**
@@ -137,7 +144,11 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
     }
     
-    // Heapify up
+    /**
+     * Moves element up to maintain heap property.
+     * Called after inserting a new element.
+     * @param index Index of element to move up
+     */
     private void heapifyUp(int index) {
         while (index > 0) {
             int parentIndex = (index - 1) / 2;
@@ -150,7 +161,11 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
     }
     
-    // Heapify down
+    /**
+     * Moves element down to maintain heap property.
+     * Called after extracting root element.
+     * @param index Index of element to move down
+     */
     private void heapifyDown(int index) {
         int size = heap.size();
         
@@ -176,7 +191,12 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
     }
     
-    // Comparison (according to Min-Heap or Max-Heap)
+    /**
+     * Compares two elements based on heap type.
+     * @param a First element
+     * @param b Second element
+     * @return true if a should be higher in heap than b
+     */
     private boolean compare(T a, T b) {
         if (isMinHeap) {
             return a.compareTo(b) < 0;
@@ -185,7 +205,11 @@ public class Heap<T extends Comparable<T>> implements Serializable {
         }
     }
     
-    // Swaps two elements
+    /**
+     * Swaps two elements in the heap.
+     * @param i Index of first element
+     * @param j Index of second element
+     */
     private void swap(int i, int j) {
         T temp = heap.get(i);
         heap.set(i, heap.get(j));
@@ -210,38 +234,71 @@ public class Heap<T extends Comparable<T>> implements Serializable {
     /**
      * Priority-based task manager class.
      * Sorts tasks by priority and processes highest priority ones first.
+     * Uses a min-heap internally where lower priority value = higher priority.
      */
     public static class PriorityTaskManager implements Serializable {
+        /** Serial version UID. */
         private static final long serialVersionUID = 1L;
         
+        /** Internal heap storage for priority tasks */
         private List<PriorityTask> heap;
         
+        /**
+         * Creates a new empty PriorityTaskManager.
+         */
         public PriorityTaskManager() {
             this.heap = new ArrayList<>();
         }
         
         /**
-         * Priority task class
+         * Priority task wrapper class.
+         * Associates a task with a priority level.
          */
         public static class PriorityTask implements Comparable<PriorityTask>, Serializable {
+            /** Serial version UID. */
             private static final long serialVersionUID = 1L;
             
+            /** The wrapped task */
             private Task task;
-            private int priority; // Low number = High priority
+            /** Priority level (lower = higher priority) */
+            private int priority;
             
+            /**
+             * Creates a new PriorityTask.
+             * @param task The task to wrap
+             * @param priority Priority level (1 = highest)
+             */
             public PriorityTask(Task task, int priority) {
                 this.task = task;
                 this.priority = priority;
             }
             
+            /**
+             * Returns the wrapped task.
+             * @return The task
+             */
             public Task getTask() { return task; }
+            
+            /**
+             * Returns the priority level.
+             * @return Priority (lower = higher priority)
+             */
             public int getPriority() { return priority; }
             
+            /**
+             * Compares by priority for heap ordering.
+             * @param other Other PriorityTask to compare
+             * @return Comparison result
+             */
             @Override
             public int compareTo(PriorityTask other) {
                 return Integer.compare(this.priority, other.priority);
             }
             
+            /**
+             * Returns string representation of the priority task.
+             * @return String representation.
+             */
             @Override
             public String toString() {
                 return "[P:" + priority + "] " + task.getName();
@@ -306,6 +363,10 @@ public class Heap<T extends Comparable<T>> implements Serializable {
             return heap.size();
         }
         
+        /**
+         * Moves element up to maintain heap property.
+         * @param index Index of element to move up
+         */
         private void heapifyUp(int index) {
             while (index > 0) {
                 int parent = (index - 1) / 2;
@@ -318,6 +379,10 @@ public class Heap<T extends Comparable<T>> implements Serializable {
             }
         }
         
+        /**
+         * Moves element down to maintain heap property.
+         * @param index Index of element to move down
+         */
         private void heapifyDown(int index) {
             int size = heap.size();
             while (true) {
@@ -341,6 +406,11 @@ public class Heap<T extends Comparable<T>> implements Serializable {
             }
         }
         
+        /**
+         * Swaps two elements in the heap.
+         * @param i Index of first element
+         * @param j Index of second element
+         */
         private void swap(int i, int j) {
             PriorityTask temp = heap.get(i);
             heap.set(i, heap.get(j));

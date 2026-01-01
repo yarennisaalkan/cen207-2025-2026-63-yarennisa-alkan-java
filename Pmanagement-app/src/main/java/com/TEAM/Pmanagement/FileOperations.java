@@ -1,3 +1,7 @@
+/**
+ * @file FileOperations.java
+ * @brief File operations implementation including indexing and compression.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.*;
@@ -9,8 +13,10 @@ import java.util.*;
  * fast search techniques (Progressive Overflow, Linear Probing, Double Hashing).
  */
 public class FileOperations implements Serializable {
+    /** Serial version UID for serialization. */
     private static final long serialVersionUID = 1L;
     
+    /** Base directory for file storage. */
     private String baseDirectory;
     
     /**
@@ -323,7 +329,9 @@ public class FileOperations implements Serializable {
     }
     
     /**
-     * Returns full file path
+     * Returns full file path.
+     * @param filename File name or relative path
+     * @return Full absolute path
      */
     private String getFullPath(String filename) {
         if (filename.startsWith("/") || filename.contains(":")) {
@@ -352,18 +360,30 @@ public class FileOperations implements Serializable {
     
     /**
      * File indexing class with Progressive Overflow.
-     * Used for fast search and collision resolution.
+     * Uses a primary area with overflow for collision resolution.
      */
     public static class FileIndex implements Serializable {
+        /** Serial version UID. */
         private static final long serialVersionUID = 1L;
         
+        /** Primary storage area */
         private String[] primaryArea;
+        /** Overflow storage area */
         private String[] overflowArea;
+        /** Size of primary area */
         private int primarySize;
+        /** Size of overflow area */
         private int overflowSize;
+        /** Number of elements in primary area */
         private int primaryUsed;
+        /** Number of elements in overflow area */
         private int overflowUsed;
         
+        /**
+         * Creates a FileIndex with specified primary and overflow sizes.
+         * @param primarySize Size of primary area
+         * @param overflowSize Size of overflow area
+         */
         public FileIndex(int primarySize, int overflowSize) {
             this.primarySize = primarySize;
             this.overflowSize = overflowSize;
@@ -483,21 +503,35 @@ public class FileOperations implements Serializable {
     
     /**
      * File indexing with Linear Quotient hashing.
+     * Uses quotient of hash as step size for probing.
      */
     public static class LinearQuotientIndex implements Serializable {
+        /** Serial version UID. */
         private static final long serialVersionUID = 1L;
         
+        /** Hash table storage */
         private String[] table;
+        /** Size of the table (always prime) */
         private int size;
+        /** Number of elements in the table */
         private int used;
         
+        /**
+         * Creates a LinearQuotientIndex with specified size.
+         * Size is rounded up to next prime.
+         * @param size Initial size
+         */
         public LinearQuotientIndex(int size) {
-            // Size must be prime for better distribution
             this.size = nextPrime(size);
             this.table = new String[this.size];
             this.used = 0;
         }
         
+        /**
+         * Finds the next prime number.
+         * @param n Starting number
+         * @return Next prime number
+         */
         private int nextPrime(int n) {
             while (!isPrime(n)) n++;
             return n;
@@ -518,6 +552,11 @@ public class FileOperations implements Serializable {
             return true;
         }
         
+        /**
+         * Computes hash index for a key.
+         * @param key Key string
+         * @return Hash index
+         */
         private int hash(String key) {
             return Math.abs(key.hashCode()) % size;
         }
@@ -587,29 +626,57 @@ public class FileOperations implements Serializable {
             return false;
         }
         
+        /**
+         * Returns the table size.
+         * @return Table size
+         */
         public int getSize() { return size; }
+        
+        /**
+         * Returns the number of used slots.
+         * @return Used count
+         */
         public int getUsed() { return used; }
+        
+        /**
+         * Returns the load factor.
+         * @return Load factor
+         */
         public double getLoadFactor() { return (double) used / size; }
     }
     
     // ==================== BRENT'S METHOD ====================
     
     /**
-     * Hashing with Brent's Method - moves existing element in case of collision.
+     * Hashing with Brent's Method.
+     * Optimizes probe length by potentially moving existing elements.
      */
     public static class BrentHashIndex implements Serializable {
+        /** Serial version UID. */
         private static final long serialVersionUID = 1L;
         
+        /** Hash table storage */
         private String[] table;
+        /** Size of the table */
         private int size;
+        /** Number of elements in the table */
         private int used;
         
+        /**
+         * Creates a BrentHashIndex with specified size.
+         * @param size Table size
+         */
         public BrentHashIndex(int size) {
             this.size = size;
             this.table = new String[size];
             this.used = 0;
         }
         
+        /**
+         * Computes primary hash index for a key.
+         * @param key Key string
+         * @return Hash index
+         */
         private int hash(String key) {
             return Math.abs(key.hashCode()) % size;
         }
@@ -708,10 +775,23 @@ public class FileOperations implements Serializable {
             return false;
         }
         
+        /**
+         * Returns the table size.
+         * @return Table size
+         */
         public int getSize() { return size; }
+        
+        /**
+         * Returns the number of used slots.
+         * @return Used count
+         */
         public int getUsed() { return used; }
     }
     
+    /**
+     * Returns string representation.
+     * @return String representation.
+     */
     @Override
     public String toString() {
         return "FileOperations{baseDirectory='" + baseDirectory + "'}";

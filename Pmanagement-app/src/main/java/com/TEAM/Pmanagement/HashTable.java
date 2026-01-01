@@ -1,3 +1,7 @@
+/**
+ * @file HashTable.java
+ * @brief Hash table data structure implementation.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -12,21 +16,34 @@ import java.util.List;
  * @param <V> Value type
  */
 public class HashTable<K, V> implements Serializable {
+    /** Serialization version UID */
     private static final long serialVersionUID = 1L;
     
+    /** Default initial capacity of the hash table */
     private static final int DEFAULT_CAPACITY = 16;
+    /** Load factor threshold for resizing */
     private static final double LOAD_FACTOR_THRESHOLD = 0.75;
     
+    /** Array of buckets containing key-value entries */
     private List<Entry<K, V>>[] buckets;
+    /** Number of entries in the hash table */
     private int size;
+    /** Current capacity of the hash table */
     private int capacity;
     
     /**
-     * Inner class for Key-Value pair
+     * Inner class for Key-Value pair.
+     * Stores a key-value mapping in the hash table.
+     * 
+     * @param <K> Key type
+     * @param <V> Value type
      */
     private static class Entry<K, V> implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
+        /** Key of the entry */
         K key;
+        /** Value of the entry */
         V value;
         
         /**
@@ -285,6 +302,10 @@ public class HashTable<K, V> implements Serializable {
         return buckets[index].size();
     }
     
+    /**
+     * Returns string representation.
+     * @return String representation.
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -306,15 +327,31 @@ public class HashTable<K, V> implements Serializable {
     /**
      * Open Addressing HashTable with Linear Probing
      */
+    /**
+     * Open Addressing HashTable with Linear Probing.
+     * Uses linear probing for collision resolution.
+     * 
+     * @param <K> Key type
+     * @param <V> Value type
+     */
     public static class LinearProbingHashTable<K, V> implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Array to store keys */
         private K[] keys;
+        /** Array to store values */
         private V[] values;
+        /** Array to track deleted slots */
         private boolean[] deleted;
+        /** Number of elements in the table */
         private int size;
+        /** Current capacity of the table */
         private int capacity;
         
+        /**
+         * Creates a new LinearProbingHashTable with default capacity of 16.
+         */
         @SuppressWarnings("unchecked")
         public LinearProbingHashTable() {
             this.capacity = 16;
@@ -324,6 +361,11 @@ public class HashTable<K, V> implements Serializable {
             this.size = 0;
         }
         
+        /**
+         * Computes hash index for the given key.
+         * @param key Key to hash
+         * @return Hash index
+         */
         private int hash(K key) {
             return Math.abs(key.hashCode()) % capacity;
         }
@@ -380,6 +422,12 @@ public class HashTable<K, V> implements Serializable {
             return null;
         }
         
+        /**
+         * Removes a key-value pair from the table.
+         * Marks the slot as deleted for proper probing.
+         * @param key Key to remove
+         * @return Removed value, or null if not found
+         */
         public V remove(K key) {
             int index = hash(key);
             int startIndex = index;
@@ -400,6 +448,10 @@ public class HashTable<K, V> implements Serializable {
             return null;
         }
         
+        /**
+         * Resizes the hash table by doubling its capacity.
+         * Rehashes all existing elements.
+         */
         @SuppressWarnings("unchecked")
         private void resize() {
             K[] oldKeys = keys;
@@ -418,14 +470,27 @@ public class HashTable<K, V> implements Serializable {
             }
         }
         
+        /**
+         * Checks if the table contains the given key.
+         * @param key Key to check
+         * @return true if key exists
+         */
         public boolean containsKey(K key) {
             return get(key) != null;
         }
         
+        /**
+         * Returns the number of elements in the table.
+         * @return Element count
+         */
         public int size() {
             return size;
         }
         
+        /**
+         * Checks if the table is empty.
+         * @return true if table is empty
+         */
         public boolean isEmpty() {
             return size == 0;
         }
@@ -434,17 +499,30 @@ public class HashTable<K, V> implements Serializable {
     // ==================== DOUBLE HASHING VERSION ====================
     
     /**
-     * Open Addressing HashTable with Double Hashing
+     * Open Addressing HashTable with Double Hashing.
+     * Uses two hash functions for better distribution and fewer collisions.
+     * 
+     * @param <K> Key type
+     * @param <V> Value type
      */
     public static class DoubleHashingTable<K, V> implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Array to store keys */
         private K[] keys;
+        /** Array to store values */
         private V[] values;
+        /** Array to track deleted slots */
         private boolean[] deleted;
+        /** Number of elements in the table */
         private int size;
+        /** Current capacity of the table (always prime) */
         private int capacity;
         
+        /**
+         * Creates a new DoubleHashingTable with initial capacity of 17 (prime).
+         */
         @SuppressWarnings("unchecked")
         public DoubleHashingTable() {
             this.capacity = 17; // Prime number
@@ -526,6 +604,12 @@ public class HashTable<K, V> implements Serializable {
             return null;
         }
         
+        /**
+         * Removes a key-value pair from the table.
+         * Uses double hashing for probing.
+         * @param key Key to remove
+         * @return Removed value, or null if not found
+         */
         public V remove(K key) {
             int index = hash1(key);
             int step = hash2(key);
@@ -547,6 +631,10 @@ public class HashTable<K, V> implements Serializable {
             return null;
         }
         
+        /**
+         * Resizes the hash table to the next prime capacity.
+         * Rehashes all existing elements.
+         */
         @SuppressWarnings("unchecked")
         private void resize() {
             K[] oldKeys = keys;
@@ -565,6 +653,11 @@ public class HashTable<K, V> implements Serializable {
             }
         }
         
+        /**
+         * Finds the next prime number greater than or equal to n.
+         * @param n Starting number
+         * @return Next prime number
+         */
         private int nextPrime(int n) {
             while (!isPrime(n)) {
                 n++;
@@ -572,6 +665,11 @@ public class HashTable<K, V> implements Serializable {
             return n;
         }
         
+        /**
+         * Checks if a number is prime.
+         * @param n Number to check
+         * @return true if n is prime
+         */
         private boolean isPrime(int n) {
             if (n < 2) return false;
             if (n == 2) return true;
@@ -582,14 +680,27 @@ public class HashTable<K, V> implements Serializable {
             return true;
         }
         
+        /**
+         * Checks if the table contains the given key.
+         * @param key Key to check
+         * @return true if key exists
+         */
         public boolean containsKey(K key) {
             return get(key) != null;
         }
         
+        /**
+         * Returns the number of elements in the table.
+         * @return Element count
+         */
         public int size() {
             return size;
         }
         
+        /**
+         * Checks if the table is empty.
+         * @return true if table is empty
+         */
         public boolean isEmpty() {
             return size == 0;
         }

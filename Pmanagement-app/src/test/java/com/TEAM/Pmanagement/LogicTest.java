@@ -171,9 +171,9 @@ public class LogicTest {
         pm.addTaskToProject(1, "Task2");
         
         // Adding dependency
-        pm.addDependency(1, 1, 2); // Task 1, Task 2'ye bagimli
-        pm.addDependency(99, 1, 1); // Proje yok
-        pm.addDependency(1, 99, 1); // Task yok
+        pm.addDependency(1, 1, 2); // Task 1 depends on Task 2
+        pm.addDependency(99, 1, 1); // Project not found
+        pm.addDependency(1, 99, 1); // Task not found
         
         Project p = pm.getProjectById(1);
         Task t1 = null;
@@ -800,7 +800,7 @@ public class LogicTest {
         pm.setSilentMode(true);
         
         pm.listProjects();
-        // Should print "Hic proje yok."
+        // Should print "No projects found."
     }
     
     @Test
