@@ -368,7 +368,7 @@ mvn test jacoco:report
 open Pmanagement-app/target/site/jacoco/index.html
 ```
 
-## 📚 Documentation
+##  Documentation
 
 Generate Doxygen documentation:
 ```bash
