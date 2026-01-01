@@ -1,3 +1,7 @@
+/**
+ * @file SparseMatrix.java
+ * @brief Sparse matrix implementation.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -14,12 +18,18 @@ import java.util.Map;
  * @param <T> Matrix element type
  */
 public class SparseMatrix<T> implements Serializable {
+    /** Serialization version UID */
     private static final long serialVersionUID = 1L;
     
+    /** Number of rows in the matrix */
     private int rows;
+    /** Number of columns in the matrix */
     private int cols;
-    private Map<Long, T> elements; // (row * cols + col) -> value
+    /** Map storing non-default elements: (row * cols + col) -> value */
+    private Map<Long, T> elements;
+    /** Default value for unset elements */
     private T defaultValue;
+    /** Count of non-default elements */
     private int nonZeroCount;
     
     /**
@@ -193,8 +203,11 @@ public class SparseMatrix<T> implements Serializable {
                 final int c = col;
                 final T v = elements.get(index);
                 result.add(new Map.Entry<Integer, T>() {
+                    /** {@inheritDoc} */
                     public Integer getKey() { return c; }
+                    /** {@inheritDoc} */
                     public T getValue() { return v; }
+                    /** {@inheritDoc} */
                     public T setValue(T value) { throw new UnsupportedOperationException(); }
                 });
             }
@@ -221,8 +234,11 @@ public class SparseMatrix<T> implements Serializable {
                 final int r = row;
                 final T v = elements.get(index);
                 result.add(new Map.Entry<Integer, T>() {
+                    /** {@inheritDoc} */
                     public Integer getKey() { return r; }
+                    /** {@inheritDoc} */
                     public T getValue() { return v; }
+                    /** {@inheritDoc} */
                     public T setValue(T value) { throw new UnsupportedOperationException(); }
                 });
             }
@@ -370,6 +386,10 @@ public class SparseMatrix<T> implements Serializable {
         return sb.toString();
     }
     
+    /**
+     * Returns string representation.
+     * @return String representation.
+     */
     @Override
     public String toString() {
         return String.format("SparseMatrix{%dx%d, nonZero=%d, sparsity=%.2f%%}",
@@ -383,14 +403,25 @@ public class SparseMatrix<T> implements Serializable {
      * Efficiently tracks which user is assigned to which tasks.
      */
     public static class TaskUserMatrix implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Internal sparse matrix for assignments */
         private SparseMatrix<Integer> matrix;
+        /** Map of task IDs to names */
         private Map<Integer, String> taskIdToName;
+        /** Map of user IDs to names */
         private Map<Integer, String> userIdToName;
+        /** Number of tasks added */
         private int taskCount;
+        /** Number of users added */
         private int userCount;
         
+        /**
+         * Creates a TaskUserMatrix with specified capacity.
+         * @param maxTasks Maximum number of tasks
+         * @param maxUsers Maximum number of users
+         */
         public TaskUserMatrix(int maxTasks, int maxUsers) {
             this.matrix = new SparseMatrix<>(maxTasks, maxUsers, 0);
             this.taskIdToName = new HashMap<>();
@@ -502,6 +533,10 @@ public class SparseMatrix<T> implements Serializable {
             return userCount;
         }
         
+        /**
+         * Returns string representation.
+         * @return String representation.
+         */
         @Override
         public String toString() {
             return String.format("TaskUserMatrix{tasks=%d, users=%d, assignments=%d}",

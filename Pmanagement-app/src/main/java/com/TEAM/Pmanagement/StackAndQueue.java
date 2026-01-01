@@ -1,3 +1,7 @@
+/**
+ * @file StackAndQueue.java
+ * @brief Stack and Queue data structures.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -11,6 +15,7 @@ import java.util.NoSuchElementException;
  * @param <T> Generic type parameter
  */
 public class StackAndQueue<T> implements Serializable {
+    /** Serialization version UID */
     private static final long serialVersionUID = 1L;
 
     // ==================== STACK ====================
@@ -18,24 +23,43 @@ public class StackAndQueue<T> implements Serializable {
     /**
      * Stack implementation in LIFO (Last In First Out) structure.
      * Dynamic sized stack based on linked list.
+     * 
+     * @param <E> Element type
      */
     public static class Stack<E> implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Top element of the stack */
         private StackNode<E> top;
+        /** Number of elements in the stack */
         private int size;
         
+        /**
+         * Internal node class for stack elements.
+         * @param <E> Element type
+         */
         private static class StackNode<E> implements Serializable {
+            /** Serialization version UID */
             private static final long serialVersionUID = 1L;
+            /** Data stored in this node */
             E data;
+            /** Reference to next node */
             StackNode<E> next;
             
+            /**
+             * Creates a new stack node with given data.
+             * @param data Data to store
+             */
             StackNode(E data) {
                 this.data = data;
                 this.next = null;
             }
         }
         
+        /**
+         * Creates an empty stack.
+         */
         public Stack() {
             this.top = null;
             this.size = 0;
@@ -119,6 +143,10 @@ public class StackAndQueue<T> implements Serializable {
             return false;
         }
         
+        /**
+         * Returns string representation.
+         * @return String representation.
+         */
         @Override
         public String toString() {
             StringBuilder sb = new StringBuilder();
@@ -141,25 +169,45 @@ public class StackAndQueue<T> implements Serializable {
     /**
      * FIFO (First In First Out) Queue implementation.
      * Dynamic sized queue based on linked list.
+     * 
+     * @param <E> Element type
      */
     public static class Queue<E> implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Front element of the queue */
         private QueueNode<E> front;
+        /** Rear element of the queue */
         private QueueNode<E> rear;
+        /** Number of elements in the queue */
         private int size;
         
+        /**
+         * Internal node class for queue elements.
+         * @param <E> Element type
+         */
         private static class QueueNode<E> implements Serializable {
+            /** Serialization version UID */
             private static final long serialVersionUID = 1L;
+            /** Data stored in this node */
             E data;
+            /** Reference to next node */
             QueueNode<E> next;
             
+            /**
+             * Creates a new queue node with given data.
+             * @param data Data to store
+             */
             QueueNode(E data) {
                 this.data = data;
                 this.next = null;
             }
         }
         
+        /**
+         * Creates an empty queue.
+         */
         public Queue() {
             this.front = null;
             this.rear = null;
@@ -252,6 +300,10 @@ public class StackAndQueue<T> implements Serializable {
             return false;
         }
         
+        /**
+         * Returns string representation.
+         * @return String representation.
+         */
         @Override
         public String toString() {
             StringBuilder sb = new StringBuilder();
@@ -274,13 +326,21 @@ public class StackAndQueue<T> implements Serializable {
     /**
      * Special manager class for Undo/Redo operations.
      * Used to undo operations in project management.
+     * 
+     * @param <E> Action type
      */
     public static class UndoRedoManager<E> implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Stack for undo operations */
         private Stack<E> undoStack;
+        /** Stack for redo operations */
         private Stack<E> redoStack;
         
+        /**
+         * Creates a new UndoRedoManager with empty history.
+         */
         public UndoRedoManager() {
             this.undoStack = new Stack<>();
             this.redoStack = new Stack<>();
@@ -366,13 +426,20 @@ public class StackAndQueue<T> implements Serializable {
     
     /**
      * Task scheduler - Queue-based FIFO task management.
+     * Processes tasks in the order they were added.
      */
     public static class TaskScheduler implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Queue for pending tasks */
         private Queue<Task> taskQueue;
+        /** Queue for completed tasks */
         private Queue<Task> completedTasks;
         
+        /**
+         * Creates a new TaskScheduler with empty queues.
+         */
         public TaskScheduler() {
             this.taskQueue = new Queue<>();
             this.completedTasks = new Queue<>();

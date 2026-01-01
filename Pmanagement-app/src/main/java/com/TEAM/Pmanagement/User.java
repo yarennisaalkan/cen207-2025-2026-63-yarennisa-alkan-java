@@ -1,3 +1,7 @@
+/**
+ * @file User.java
+ * @brief User entity class.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;

@@ -1,3 +1,7 @@
+/**
+ * @file Pmanagement.java
+ * @brief Main application class.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.InputStream;
@@ -25,12 +29,21 @@ public class Pmanagement {
     /** Currently selected menu index */
     private int selectedIndex = 1;
 
-    // For normal usage
+    /**
+     * Creates a new Pmanagement instance using standard input/output.
+     * Default constructor for normal usage.
+     */
     public Pmanagement() {
         this(System.in, System.out);
     }
 
-    // Special input/output streams for testing
+    /**
+     * Creates a new Pmanagement instance with custom input/output streams.
+     * Used for testing with mocked input/output.
+     * 
+     * @param inputStream Input stream for reading user input
+     * @param printStream Output stream for displaying messages
+     */
     public Pmanagement(InputStream inputStream, PrintStream printStream) {
         this.scanner = new Scanner(inputStream);
         this.out = printStream;
@@ -49,7 +62,7 @@ public class Pmanagement {
             showMainCategoryMenu();
             String choice = scanner.nextLine().trim();
             
-            // Boş girdi kontrolü
+            // Check for empty input
             if (choice.isEmpty()) {
                 continue;
             }
@@ -607,10 +620,6 @@ public class Pmanagement {
      * Adds a new task to an existing project.
      * Asks for project ID and task name.
      */
-    /**
-     * Adds a new task to an existing project.
-     * Asks for project ID and task name.
-     */
     private void addTaskToProject() {
         if (manager.getProjects().isEmpty()) {
             out.println("\n  [!] You must create a project first.");
@@ -1121,11 +1130,26 @@ public class Pmanagement {
     }
 
     // Helper methods
+    /**
+     * Pads a string with spaces on the right to a specified length.
+     * 
+     * @param s The string to pad
+     * @param n The total length desired
+     * @return The padded string
+     */
     private String padRight(String s, int n) {
         if (s == null) s = "";
         return String.format("%-" + n + "s", s);
     }
     
+    /**
+     * Truncates a string to a specified maximum length.
+     * Adds ellipsis (...) if truncated.
+     * 
+     * @param s The string to truncate
+     * @param maxLen The maximum allowed length
+     * @return The truncated string
+     */
     private String truncate(String s, int maxLen) {
         if (s == null) return "";
         return s.length() <= maxLen ? s : s.substring(0, maxLen - 3) + "...";

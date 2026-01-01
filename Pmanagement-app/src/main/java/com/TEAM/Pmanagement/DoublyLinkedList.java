@@ -1,3 +1,7 @@
+/**
+ * @file DoublyLinkedList.java
+ * @brief Doubly linked list data structure implementation.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -11,11 +15,15 @@ import java.util.NoSuchElementException;
  * @param <T> Generic type parameter
  */
 public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
+    /** Serialization version UID */
     private static final long serialVersionUID = 1L;
 
-    private Node<T> head; // Head of the list
-    private Node<T> tail; // Tail of the list
-    private int size;     // Element count
+    /** Head (first node) of the list */
+    private Node<T> head;
+    /** Tail (last node) of the list */
+    private Node<T> tail;
+    /** Number of elements in the list */
+    private int size;
 
     /**
      * Constructs an empty doubly linked list.
@@ -332,16 +340,28 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
     @Override
     public Iterator<T> iterator() {
         return new Iterator<T>() {
+            /** Current position in iteration */
             private Node<T> current = head;
+            /** Last returned node, used for removal */
             private Node<T> lastReturned = null;
+            /** Flag indicating if remove() can be called */
             private boolean canRemove = false;
 
             @Override
+            /**
+             * Checks if there is a next element.
+             * @return true if next element exists
+             */
             public boolean hasNext() {
                 return current != null;
             }
 
             @Override
+            /**
+             * Returns the next element.
+             * @return Next element
+             * @throws NoSuchElementException if no such element
+             */
             public T next() {
                 if (!hasNext()) throw new NoSuchElementException();
                 lastReturned = current;
@@ -352,6 +372,10 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
             }
             
             @Override
+            /**
+             * Removes the last returned element.
+             * @throws IllegalStateException if next() was not called
+             */
             public void remove() {
                 if (!canRemove) {
                     throw new IllegalStateException();
@@ -386,14 +410,24 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
      */
     public Iterator<T> reverseIterator() {
         return new Iterator<T>() {
+            /** Current position in reverse iteration */
             private Node<T> current = tail;
 
             @Override
+            /**
+             * Checks if there is a next element in reverse order.
+             * @return true if next element exists
+             */
             public boolean hasNext() {
                 return current != null;
             }
 
             @Override
+            /**
+             * Returns the next element in reverse order.
+             * @return Next element
+             * @throws NoSuchElementException if no such element
+             */
             public T next() {
                 if (!hasNext()) throw new NoSuchElementException();
                 T data = current.data;
@@ -403,6 +437,10 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
         };
     }
 
+    /**
+     * Returns string representation.
+     * @return String representation.
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -430,20 +468,38 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
      * @param <E> Generic type
      */
     public static class XORLinkedList<E> implements Serializable, Iterable<E> {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Storage for all nodes */
         private java.util.ArrayList<XORNode<E>> nodes;
+        /** Index of head node */
         private int headIndex;
+        /** Index of tail node */
         private int tailIndex;
+        /** Number of elements */
         private int size;
         
+        /**
+         * Internal node class for XOR linked list.
+         * @param <E> Element type
+         */
         private static class XORNode<E> implements Serializable {
+            /** Serialization version UID */
             private static final long serialVersionUID = 1L;
+            /** Data stored in this node */
             E data;
-            int xorPtr; // prev XOR next (simulation: prev + next)
+            /** XOR of prev and next indices (simulated) */
+            int xorPtr;
+            /** Previous node index */
             int prev;
+            /** Next node index */
             int next;
             
+            /**
+             * Creates a new XOR node with given data.
+             * @param data Data to store
+             */
             XORNode(E data) {
                 this.data = data;
                 this.xorPtr = 0;
@@ -452,6 +508,9 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
             }
         }
         
+        /**
+         * Creates an empty XOR linked list.
+         */
         public XORLinkedList() {
             this.nodes = new java.util.ArrayList<>();
             this.headIndex = -1;
@@ -597,14 +656,24 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
         @Override
         public Iterator<E> iterator() {
             return new Iterator<E>() {
+                /** Current index for iteration */
                 int currentIndex = headIndex;
                 
                 @Override
+                /**
+                 * Checks if there is a next element.
+                 * @return true if next element exists
+                 */
                 public boolean hasNext() {
                     return currentIndex != -1;
                 }
                 
                 @Override
+                /**
+                 * Returns the next element.
+                 * @return Next element
+                 * @throws NoSuchElementException if no such element
+                 */
                 public E next() {
                     if (!hasNext()) throw new NoSuchElementException();
                     XORNode<E> node = nodes.get(currentIndex);
@@ -621,14 +690,24 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
          */
         public Iterator<E> reverseIterator() {
             return new Iterator<E>() {
+                /** Current index for reverse iteration */
                 int currentIndex = tailIndex;
                 
                 @Override
+                /**
+                 * Checks if there is a next element in reverse order.
+                 * @return true if next element exists
+                 */
                 public boolean hasNext() {
                     return currentIndex != -1;
                 }
                 
                 @Override
+                /**
+                 * Returns the next element in reverse order.
+                 * @return Next element
+                 * @throws NoSuchElementException if no such element
+                 */
                 public E next() {
                     if (!hasNext()) throw new NoSuchElementException();
                     XORNode<E> node = nodes.get(currentIndex);
@@ -650,6 +729,10 @@ public class DoublyLinkedList<T> implements Serializable, Iterable<T> {
                     size, nodes.size(), size);
         }
         
+        /**
+         * Returns string representation.
+         * @return String representation.
+         */
         @Override
         public String toString() {
             StringBuilder sb = new StringBuilder();

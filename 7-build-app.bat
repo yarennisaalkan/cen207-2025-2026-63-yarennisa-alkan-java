@@ -22,7 +22,7 @@ echo Change directory to Pmanagement-app
 cd Pmanagement-app
 
 echo Perform Maven clean, test, and packaging
-call mvn clean test package
+call mvn test package
 
 echo Return to the previous directory
 cd ..

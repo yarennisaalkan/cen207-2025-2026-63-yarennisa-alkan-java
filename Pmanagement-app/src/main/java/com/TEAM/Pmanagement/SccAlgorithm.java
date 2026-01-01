@@ -1,3 +1,7 @@
+/**
+ * @file SccAlgorithm.java
+ * @brief SCC Algorithm implementation.
+ */
 package com.TEAM.Pmanagement;
 
 import java.util.*;

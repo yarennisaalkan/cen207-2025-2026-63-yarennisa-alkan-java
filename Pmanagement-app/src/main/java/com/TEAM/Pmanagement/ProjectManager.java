@@ -1,14 +1,14 @@
+/**
+ * @file ProjectManager.java
+ * @brief Project management logic.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.*;
 import java.util.LinkedList;
 import java.util.List;
 
-/**
- * Proje Yonetici Sinifi
- * Proje, gorev ve kullanici verilerini yonetir.
- * Dosya islemleri ile kalici depolama saglar.
- */
+
 /**
  * Project Manager class.
  * Manages project, task and user data.
@@ -23,30 +23,33 @@ import java.util.List;
  */
 public class ProjectManager {
 
-    /** File name for data storage */
+    /** File name used for persistent data storage. */
     private String DATA_FILE = "pmanagement_data.dat";
     
-    /** List of all projects */
+    /** List containing all managed projects. */
     private LinkedList<Project> projects;
     
-    /** List of all registered users */
+    /** List containing all registered users. */
     private LinkedList<User> users;
     
-    /** Silent mode flag for suppressing console output */
+    /** 
+     * Silent mode flag.
+     * If true, non-critical console output will be suppressed.
+     * Useful for automated testing.
+     */
     private boolean silentMode = false;
 
     /**
      * Constructs a new ProjectManager.
      * Loads existing data and creates default admin user if needed.
      */
-
     public ProjectManager() {
         projects = new LinkedList<>();
         users = new LinkedList<>();
         
         loadData();
         
-        // Varsayilan admin kullanicisi yoksa ekle
+        // Add default admin user if valid user doesn't exist
         if (users.isEmpty()) {
             users.add(new User("admin", "1234", "Manager"));
             saveData();
@@ -78,17 +81,16 @@ public class ProjectManager {
     /**
      * Saves all data (users and projects) to persistent storage.
      */
-
     public void saveData() {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(DATA_FILE))) {
             oos.writeObject(users);
             oos.writeObject(projects);
             if (!silentMode) {
-                System.out.println("[Sistem] Veriler kaydedildi.");
+                System.out.println("[System] Data saved.");
             }
         } catch (IOException e) {
             if (!silentMode) {
-                System.out.println("[Hata] Kayit hatasi: " + e.getMessage());
+                System.out.println("[Error] Save error: " + e.getMessage());
             }
         }
     }
@@ -105,7 +107,7 @@ public class ProjectManager {
                 users = (LinkedList<User>) ois.readObject();
                 projects = (LinkedList<Project>) ois.readObject();
             } catch (Exception e) {
-                // Dosya bozuksa veya uyumsuzsa sifirla
+                // Reset if file is corrupted or incompatible
                 users = new LinkedList<>();
                 projects = new LinkedList<>();
             }
@@ -113,7 +115,8 @@ public class ProjectManager {
     }
     
     /**
-     * Tum verileri sifirlar (yeni baslangic icin)
+     * Resets all data to initial state.
+     * Creates default admin user.
      */
     public void resetAllData() {
         users = new LinkedList<>();
@@ -130,7 +133,7 @@ public class ProjectManager {
      * @param desc Project description
      */
     public void createProject(String name, String desc) {
-        // Benzersiz ID olustur
+        // Create unique ID
         int newId = 1;
         for (Project p : projects) {
             if (p.getId() >= newId) {
@@ -153,7 +156,7 @@ public class ProjectManager {
     public void addTaskToProject(int projectId, String taskName) {
         Project p = getProjectById(projectId);
         if (p != null) {
-            // Benzersiz Task ID
+            // Unique Task ID
             int newTaskId = 1;
             for (Task t : p.getTasks()) {
                 if (t.getId() >= newTaskId) {
@@ -193,10 +196,16 @@ public class ProjectManager {
         }
     }
 
+    /**
+     * Analyzes project health for circular dependencies.
+     * Uses SCC algorithm to detect deadlocks.
+     * 
+     * @param projectId The project ID to analyze
+     */
     public void analyzeProjectHealth(int projectId) {
         Project p = getProjectById(projectId);
         if (p == null) {
-            System.out.println("[X] HATA: Proje bulunamadi!");
+            System.out.println("[X] ERROR: Project not found!");
             return;
         }
 
@@ -205,20 +214,20 @@ public class ProjectManager {
 
         if (cycles.isEmpty()) {
             System.out.println("+===============================================+");
-            System.out.println("|  [OK] PROJE SAGLIKLI                          |");
-            System.out.println("|  Gorevler arasinda dongu (deadlock) yok.      |");
-            System.out.println("|  Tum gorevler sirasyla tamamlanabilir.        |");
+            System.out.println("|  [OK] PROJECT HEALTHY                         |");
+            System.out.println("|  No cycles (deadlocks) among tasks.           |");
+            System.out.println("|  All tasks can be completed in order.         |");
             System.out.println("+===============================================+");
         } else {
             System.out.println("+===============================================+");
-            System.out.println("|  [!] UYARI: DEADLOCK TESPIT EDILDI!           |");
+            System.out.println("|  [!] WARNING: DEADLOCK DETECTED!              |");
             System.out.println("+-----------------------------------------------+");
             for (List<Integer> cycle : cycles) {
-                System.out.println("|  Kilitlenen Gorevler: " + cycle.toString());
+                System.out.println("|  Deadlocked Tasks: " + cycle.toString());
             }
             System.out.println("+-----------------------------------------------+");
-            System.out.println("|  Cozum: Dongudeki bagimliliklardan birini     |");
-            System.out.println("|         kaldirarak sorunu giderebilirsiniz.   |");
+            System.out.println("|  Solution: Remove one of the dependencies     |");
+            System.out.println("|            in the cycle to resolve the issue. |");
             System.out.println("+===============================================+");
         }
     }
@@ -228,10 +237,10 @@ public class ProjectManager {
      */
     public void listProjects() {
         if (projects.isEmpty()) {
-            System.out.println("Hic proje yok.");
+            System.out.println("No projects found.");
             return;
         }
-        System.out.println("\n--- PROJELER ---");
+        System.out.println("\n--- PROJECTS ---");
         for (Project p : projects) {
             System.out.println(p.toString());
         }
@@ -354,6 +363,12 @@ public class ProjectManager {
     
     // --- REPORTING METHODS ---
     
+    /**
+     * Displays progress timeline for a project.
+     * Shows all tasks with their current status.
+     * 
+     * @param projectId The project ID to display timeline for
+     */
     public void viewProgressTimeline(int projectId) {
         Project p = getProjectById(projectId);
         if (p == null) {
@@ -379,6 +394,12 @@ public class ProjectManager {
         System.out.println("+============================================================+");
     }
     
+    /**
+     * Generates a detailed report for a single project.
+     * Includes task counts by status.
+     * 
+     * @param projectId The project ID to generate report for
+     */
     public void generateProjectReport(int projectId) {
         Project p = getProjectById(projectId);
         if (p == null) {
@@ -407,6 +428,10 @@ public class ProjectManager {
         System.out.println("+============================================================+");
     }
     
+    /**
+     * Generates reports for all projects.
+     * Iterates through all projects and generates individual reports.
+     */
     public void generateAllProjectReports() {
         if (projects.isEmpty()) {
             System.out.println("[!] No projects found yet.");
@@ -418,6 +443,10 @@ public class ProjectManager {
         }
     }
     
+    /**
+     * Views project dependencies.
+     * Placeholder method for compatibility with Pmanagement class.
+     */
     public void viewProjectDependencies() {
         // This method is called from Pmanagement but the actual logic is in Pmanagement
         // This is a placeholder to maintain compatibility

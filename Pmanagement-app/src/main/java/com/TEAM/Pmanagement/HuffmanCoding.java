@@ -1,3 +1,7 @@
+/**
+ * @file HuffmanCoding.java
+ * @brief Huffman coding algorithm for data compression source file.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -8,27 +12,44 @@ import java.util.*;
  * Used to compress and decompress project data.
  */
 public class HuffmanCoding implements Serializable {
+    /** Serialization version UID */
     private static final long serialVersionUID = 1L;
     
+    /** Root node of the built Huffman tree. */
     private HuffmanNode root;
+    
+    /** Map containing the generated Huffman codes for each character (Character -> Binary String). */
     private Map<Character, String> huffmanCodes;
+    
+    /** Reverse map for fast decoding (Binary String -> Character). */
     private Map<String, Character> reverseHuffmanCodes;
     
     /**
-     * Huffman tree node
+     * Huffman tree node class.
+     * Represents a single node in the Huffman encoding tree, containing either a character (leaf) 
+     * or being a parent to two other nodes (internal).
+     * Implements Comparable to allow sorting by frequency in the PriorityQueue.
      */
     public static class HuffmanNode implements Comparable<HuffmanNode>, Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** Character stored in this node. Only valid if node is a leaf (null char '\0' used for internal nodes). */
         char character;
+        
+        /** Frequency count of the character in the input text. Used for building the optimal tree. */
         int frequency;
+        
+        /** Reference to the left child node (represents bit '0'). */
         HuffmanNode left;
+        
+        /** Reference to the right child node (represents bit '1'). */
         HuffmanNode right;
         
         /**
-         * Huffman Node with character and frequency.
-         * @param character Character
-         * @param frequency Frequency count
+         * Constructs a leaf Huffman Node.
+         * @param character The character to store
+         * @param frequency The frequency count of this character
          */
         public HuffmanNode(char character, int frequency) {
             this.character = character;
@@ -38,10 +59,12 @@ public class HuffmanCoding implements Serializable {
         }
         
         /**
-         * Internal Huffman Node (for merging).
-         * @param frequency Combined frequency
-         * @param left Left child
-         * @param right Right child
+         * Constructs an internal Huffman Node.
+         * Used when merging two nodes during tree construction.
+         * 
+         * @param frequency The combined frequency of children
+         * @param left The left child node
+         * @param right The right child node
          */
         public HuffmanNode(int frequency, HuffmanNode left, HuffmanNode right) {
             this.character = '\0';
@@ -50,19 +73,48 @@ public class HuffmanCoding implements Serializable {
             this.right = right;
         }
         
+        /**
+         * Checks if this node is a leaf node (has no children).
+         * @return true if both left and right children are null
+         */
         public boolean isLeaf() {
             return left == null && right == null;
         }
         
+        /**
+         * Compares this node with another based on frequency.
+         * Used by PriorityQueue to order nodes ascendingly (min-heap).
+         * 
+         * @param other The other HuffmanNode to compare with
+         * @return Negative if this frequency is less, positive if greater, 0 if equal
+         */
         @Override
         public int compareTo(HuffmanNode other) {
             return Integer.compare(this.frequency, other.frequency);
         }
         
-        // Getter methods
+        /**
+         * Gets the character stored in this node.
+         * @return The character
+         */
         public char getCharacter() { return character; }
+        
+        /**
+         * Gets the frequency of this node.
+         * @return The frequency
+         */
         public int getFrequency() { return frequency; }
+        
+        /**
+         * Gets the left child node.
+         * @return The left child
+         */
         public HuffmanNode getLeft() { return left; }
+        
+        /**
+         * Gets the right child node.
+         * @return The right child
+         */
         public HuffmanNode getRight() { return right; }
     }
     
@@ -75,10 +127,11 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Calculates character frequencies in text.
+     * Calculates the frequency of each character in the provided text.
+     * Iterates through the text once (O(N)) to populate the frequency map.
      * 
-     * @param text Text to analyze
-     * @return Character-frequency map
+     * @param text The input text to analyze
+     * @return A Map where keys are characters and values are their occurrence counts
      */
     public Map<Character, Integer> calculateFrequency(String text) {
         Map<Character, Integer> frequency = new HashMap<>();
@@ -95,10 +148,11 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Builds Huffman tree.
+     * Builds the Huffman Tree based on character frequencies.
+     * Uses a Priority PriorityQueue (Min-Heap) to repeatedly merge the two nodes with the lowest frequencies.
      * 
-     * @param frequency Character frequencies
-     * @return Root node of the tree
+     * @param frequency The map of character frequencies
+     * @return The root node of the constructed Huffman Tree
      */
     public HuffmanNode buildHuffmanTree(Map<Character, Integer> frequency) {
         if (frequency == null || frequency.isEmpty()) {
@@ -128,9 +182,11 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Generates Huffman codes.
+     * Generates Huffman codes by traversing the tree.
+     * Populates the internal 'huffmanCodes' and 'reverseHuffmanCodes' maps.
+     * Left traversal appends '0', right traversal appends '1'.
      * 
-     * @param root Root node of the tree
+     * @param root The root node of the Huffman Tree
      */
     public void generateCodes(HuffmanNode root) {
         huffmanCodes.clear();
@@ -142,9 +198,9 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Helper method to generate codes recursively.
-     * @param node Current node
-     * @param code Current code string
+     * Helper method to generate codes recursively (Pre-order traversal).
+     * @param node Current traversal node
+     * @param code The binary code string accumulated so far
      */
     private void generateCodesHelper(HuffmanNode node, String code) {
         if (node == null) {
@@ -164,10 +220,11 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Compresses text using Huffman codes.
+     * Compresses the input text using the generated Huffman codes.
+     * First calculates frequencies and builds the tree, then encodes the text.
      * 
-     * @param text Text to compress
-     * @return Compressed binary string
+     * @param text The text string to compress
+     * @return The compressed string composed of 0s and 1s
      */
     public String compress(String text) {
         if (text == null || text.isEmpty()) {
@@ -189,10 +246,11 @@ public class HuffmanCoding implements Serializable {
     }
     
     /**
-     * Decompresses compressed data.
+     * Decompresses a binary string back to original text using the Huffman tree.
+     * Traverses the tree from the root according to the bits (0=left, 1=right).
      * 
-     * @param compressed Compressed binary string
-     * @return Original text
+     * @param compressed The compressed binary string
+     * @return The original original text
      */
     public String decompress(String compressed) {
         if (compressed == null || compressed.isEmpty() || root == null) {
@@ -407,6 +465,13 @@ public class HuffmanCoding implements Serializable {
         return sb.toString();
     }
     
+    /**
+     * Helper to print tree recursively.
+     * @param node Current node
+     * @param prefix Print prefix
+     * @param isTail Is tail
+     * @param sb StringBuilder
+     */
     private void printTreeHelper(HuffmanNode node, String prefix, boolean isTail, StringBuilder sb) {
         if (node == null) return;
         
@@ -432,6 +497,10 @@ public class HuffmanCoding implements Serializable {
         }
     }
     
+    /**
+     * Returns string representation.
+     * @return String representation.
+     */
     @Override
     public String toString() {
         return "HuffmanCoding - Lossless Data Compression";

@@ -1,3 +1,7 @@
+/**
+ * @file BTree.java
+ * @brief B-Tree data structure implementation.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
@@ -12,26 +16,47 @@ import java.util.List;
  * @param <V> Value type
  */
 public class BTree<K extends Comparable<K>, V> implements Serializable {
+    /** Serialization version UID */
     private static final long serialVersionUID = 1L;
     
-    private static final int DEFAULT_ORDER = 4; // Default degree
+    /** Default tree order (maximum children per node). Defaults to 4. */
+    private static final int DEFAULT_ORDER = 4;
     
+    /** Root node of the B+ tree. Starts as a leaf node. */
     private BTreeNode<K, V> root;
-    private int order; // Maximum number of children
+    
+    /** Maximum number of children per node (m). Keys per node is m-1. */
+    private int order;
+    
+    /** Total number of key-value pairs stored in the tree. */
     private int size;
     
     /**
-     * B+ Tree node class
+     * B+ Tree node class.
+     * Contains keys, values (for leaves), and child references.
+     * 
+     * @param <K> Key type
+     * @param <V> Value type
      */
     public static class BTreeNode<K extends Comparable<K>, V> implements Serializable {
+        /** Serialization version UID */
         private static final long serialVersionUID = 1L;
         
+        /** List of keys in this node */
         List<K> keys;
-        List<V> values; // Only for leaf nodes
+        /** List of values (only for leaf nodes) */
+        List<V> values;
+        /** List of child node references */
         List<BTreeNode<K, V>> children;
-        BTreeNode<K, V> next; // Link for leaf nodes
+        /** Link to next leaf node (for range queries) */
+        BTreeNode<K, V> next;
+        /** Whether this node is a leaf */
         boolean isLeaf;
         
+        /**
+         * Creates a new BTreeNode.
+         * @param isLeaf true if this is a leaf node
+         */
         public BTreeNode(boolean isLeaf) {
             this.keys = new ArrayList<>();
             this.values = new ArrayList<>();
@@ -40,8 +65,22 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
             this.isLeaf = isLeaf;
         }
         
+        /**
+         * Checks if this node is a leaf.
+         * @return true if leaf node
+         */
         public boolean isLeaf() { return isLeaf; }
+        
+        /**
+         * Gets the list of keys.
+         * @return Keys list
+         */
         public List<K> getKeys() { return keys; }
+        
+        /**
+         * Gets the number of keys in this node.
+         * @return Key count
+         */
         public int getKeyCount() { return keys.size(); }
     }
     
@@ -66,9 +105,12 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Inserts key-value pair
-     * @param key Key
-     * @param value Value
+     * Inserts a key-value pair into the B+ Tree.
+     * Main flow: Finds the appropriate leaf, inserts the key/value, and splits nodes if necessary to maintain balance.
+     * 
+     * @param key The key to insert (cannot be null)
+     * @param value The value associated with the key
+     * @throws IllegalArgumentException if key is null
      */
     public void insert(K key, V value) {
         if (key == null) {
@@ -97,9 +139,11 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Finds value corresponding to key
-     * @param key Key
-     * @return Value (null if not found)
+     * Searches for the value associated with a specific key.
+     * Traverses the tree from root to leaf to find the key.
+     * 
+     * @param key The key to search for
+     * @return The value associated with the key, or null if key is not found
      */
     public V search(K key) {
         if (key == null || root == null) {
@@ -118,9 +162,12 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
     }
     
     /**
-     * Deletes key
-     * @param key Key to delete
-     * @return Deleted value (null if not found)
+     * Deletes a key-value pair from the tree.
+     * Note: This implementation currently performs a simple lazy deletion or simple removal from leaf.
+     * Complex rebalancing after deletion (borrowing/merging) is simplified for this version.
+     * 
+     * @param key The key to delete
+     * @return The value that was associated with the deleted key, or null if key was not found
      */
     public V delete(K key) {
         if (key == null || root == null) {
@@ -490,6 +537,12 @@ public class BTree<K extends Comparable<K>, V> implements Serializable {
         return sb.toString();
     }
     
+    /**
+     * Recursive helper to print tree structure.
+     * @param node Current node
+     * @param prefix Indentation prefix
+     * @param sb StringBuilder to append to
+     */
     private void printTreeHelper(BTreeNode<K, V> node, String prefix, StringBuilder sb) {
         if (node == null) return;
         

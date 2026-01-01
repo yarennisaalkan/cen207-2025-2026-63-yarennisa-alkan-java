@@ -1,3 +1,7 @@
+/**
+ * @file Task.java
+ * @brief Task entity class.
+ */
 package com.TEAM.Pmanagement;
 
 import java.io.Serializable;
