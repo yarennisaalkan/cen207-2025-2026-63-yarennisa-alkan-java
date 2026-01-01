@@ -23,21 +23,23 @@ public class Project implements Serializable {
 
     /** Unique identifier for this project */
     private int id;
-    
+
     /** The name of this project */
     private String projectName;
-    
+
     /** A brief description of this project */
     private String description;
-    
-    /** List of tasks belonging to this project, stored in a custom DoublyLinkedList */
-    private DoublyLinkedList<Task> tasks; 
+
+    /**
+     * List of tasks belonging to this project, stored in a custom DoublyLinkedList
+     */
+    private DoublyLinkedList<Task> tasks;
 
     /**
      * Constructs a new Project with the specified details.
      * Initializes an empty task list.
      * 
-     * @param id Unique identifier for this project
+     * @param id          Unique identifier for this project
      * @param projectName The name of the project
      * @param description A brief description of the project
      */
@@ -45,7 +47,8 @@ public class Project implements Serializable {
         this.id = id;
         this.projectName = projectName;
         this.description = description;
-        this.tasks = new DoublyLinkedList<>(); 
+        // Initialize tasks as an empty doubly linked list
+        this.tasks = new DoublyLinkedList<>();
     }
 
     /**
@@ -71,21 +74,27 @@ public class Project implements Serializable {
      * 
      * @return The project name string
      */
-    public String getProjectName() { return projectName; }
-    
+    public String getProjectName() {
+        return projectName;
+    }
+
     /**
      * Gets the unique identifier of this project.
      * 
      * @return The project ID
      */
-    public int getId() { return id; }
-    
+    public int getId() {
+        return id;
+    }
+
     /**
      * Gets the description of this project.
      * 
      * @return The project description string
      */
-    public String getDescription() { return description; }
+    public String getDescription() {
+        return description;
+    }
 
     /**
      * Returns a string representation of this project.

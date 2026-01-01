@@ -83,6 +83,7 @@ public class BfsAndDfs implements Serializable {
         }
 
         Set<Integer> visitedSet = new HashSet<>();
+        // FIFO queue for BFS level-order traversal
         Queue<Integer> queue = new LinkedList<>();
 
         queue.add(start);
@@ -92,6 +93,7 @@ public class BfsAndDfs implements Serializable {
             int current = queue.poll();
             visited.add(current);
 
+            // Explore all neighbors of the current vertex
             for (int neighbor : adjacencyList.get(current)) {
                 if (!visitedSet.contains(neighbor)) {
                     visitedSet.add(neighbor);
@@ -117,6 +119,7 @@ public class BfsAndDfs implements Serializable {
         }
 
         Set<Integer> visitedSet = new HashSet<>();
+        // LIFO stack for DFS depth-first exploration
         Stack<Integer> stack = new Stack<>();
 
         stack.push(start);
@@ -128,7 +131,7 @@ public class BfsAndDfs implements Serializable {
                 visitedSet.add(current);
                 visited.add(current);
 
-                // Add neighbors in reverse order (for correct ordering)
+                // Add neighbors in reverse order (for correct ordering in stack traversal)
                 List<Integer> neighbors = adjacencyList.get(current);
                 for (int i = neighbors.size() - 1; i >= 0; i--) {
                     if (!visitedSet.contains(neighbors.get(i))) {

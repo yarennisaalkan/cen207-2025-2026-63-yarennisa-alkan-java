@@ -13,10 +13,10 @@ import java.util.LinkedList;
  * @see User
  */
 public class LoginSystem {
-    
+
     /** List of registered users in the system */
     private LinkedList<User> users;
-    
+
     /** The currently logged in user, or null if no user is logged in */
     private User currentUser;
 
@@ -40,22 +40,23 @@ public class LoginSystem {
         if (username == null || password == null || username.trim().isEmpty()) {
             return false;
         }
-        
+
         for (User u : users) {
+            // Constant time check for each user (O(N) total search)
             if (u.getUsername().equals(username) && u.getPassword().equals(password)) {
-                currentUser = u;
+                currentUser = u; // Track current session
                 return true;
             }
         }
         return false;
     }
-    
+
     /**
      * Registers a new user in the system.
      * 
      * @param username The desired username (must be unique)
      * @param password The password (minimum 3 characters)
-     * @param role The user role ("Manager" or "Member")
+     * @param role     The user role ("Manager" or "Member")
      * @return true if registration is successful, false otherwise
      */
     public boolean register(String username, String password, String role) {
@@ -63,23 +64,23 @@ public class LoginSystem {
         if (username == null || password == null || username.trim().isEmpty() || password.trim().isEmpty()) {
             return false;
         }
-        
+
         // Is username already taken?
         if (isUsernameTaken(username)) {
             return false;
         }
-        
-        // Password length check
+
+        // Password length check for minimum security requirement
         if (password.length() < 3) {
             return false;
         }
-        
-        // Create and add new user
+
+        // Create and add new user with default 'Member' role if role is null
         User newUser = new User(username.trim(), password, role != null ? role : "Member");
         users.add(newUser);
         return true;
     }
-    
+
     /**
      * Checks if a username is already taken by another user.
      * Comparison is case-insensitive.
@@ -88,8 +89,9 @@ public class LoginSystem {
      * @return true if username is taken, false otherwise
      */
     public boolean isUsernameTaken(String username) {
-        if (username == null) return false;
-        
+        if (username == null)
+            return false;
+
         for (User u : users) {
             if (u.getUsername().equalsIgnoreCase(username.trim())) {
                 return true;
@@ -97,11 +99,11 @@ public class LoginSystem {
         }
         return false;
     }
-    
+
     /**
      * Changes the password for a user.
      * 
-     * @param username The username of the user
+     * @param username    The username of the user
      * @param oldPassword The current password for verification
      * @param newPassword The new password to set
      * @return true if password was changed successfully, false otherwise
@@ -117,7 +119,7 @@ public class LoginSystem {
         }
         return false;
     }
-    
+
     /**
      * Returns the currently logged in user.
      * 
@@ -126,7 +128,7 @@ public class LoginSystem {
     public User getCurrentUser() {
         return currentUser;
     }
-    
+
     /**
      * Logs out the current user.
      * Sets the current user to null.
@@ -134,7 +136,7 @@ public class LoginSystem {
     public void logout() {
         currentUser = null;
     }
-    
+
     /**
      * Returns the total number of registered users.
      * 
@@ -143,7 +145,7 @@ public class LoginSystem {
     public int getUserCount() {
         return users.size();
     }
-    
+
     /**
      * Checks if the current user has Manager role.
      * 
@@ -152,7 +154,7 @@ public class LoginSystem {
     public boolean isCurrentUserManager() {
         return currentUser != null && "Manager".equalsIgnoreCase(currentUser.getRole());
     }
-    
+
     /**
      * Enters guest mode by creating a temporary guest user.
      * Guest users have limited permissions.
@@ -163,7 +165,7 @@ public class LoginSystem {
         currentUser = new User("Guest", "", "Guest");
         return true;
     }
-    
+
     /**
      * Checks if the current user is in guest mode.
      * 

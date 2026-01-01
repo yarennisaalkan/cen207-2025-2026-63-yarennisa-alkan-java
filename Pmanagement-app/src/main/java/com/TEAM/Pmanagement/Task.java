@@ -25,30 +25,30 @@ public class Task implements Serializable {
 
     /** Unique identifier for this task */
     private int id;
-    
+
     /** The name/title of this task */
     private String name;
-    
+
     /** Current status of this task: "Pending", "In Progress", or "Completed" */
     private String status;
-    
+
     /** The user this task is assigned to, or null if unassigned */
     private User assignedUser;
-    
+
     /** List of task IDs that must be completed before this task can start */
-    private List<Integer> dependencies; 
+    private List<Integer> dependencies;
 
     /**
      * Constructs a new Task with the specified ID and name.
      * Default status is "Pending" and no user is assigned.
      * 
-     * @param id Unique identifier for this task
+     * @param id   Unique identifier for this task
      * @param name The name/title of the task
      */
     public Task(int id, String name) {
         this.id = id;
         this.name = name;
-        this.status = "Pending";
+        this.status = "Pending"; // All new tasks start as Pending
         this.assignedUser = null;
         this.dependencies = new ArrayList<>();
     }
@@ -89,35 +89,45 @@ public class Task implements Serializable {
      * 
      * @return The task name string
      */
-    public String getName() { return name; }
-    
+    public String getName() {
+        return name;
+    }
+
     /**
      * Gets the current status of this task.
      * 
      * @return The status string
      */
-    public String getStatus() { return status; }
-    
+    public String getStatus() {
+        return status;
+    }
+
     /**
      * Gets the user this task is assigned to.
      * 
      * @return The assigned User, or null if unassigned
      */
-    public User getAssignedUser() { return assignedUser; }
-    
+    public User getAssignedUser() {
+        return assignedUser;
+    }
+
     /**
      * Gets the unique identifier of this task.
      * 
      * @return The task ID
      */
-    public int getId() { return id; }
-    
+    public int getId() {
+        return id;
+    }
+
     /**
      * Gets the list of task IDs this task depends on.
      * 
      * @return List of dependency task IDs
      */
-    public List<Integer> getDependencies() { return dependencies; }
+    public List<Integer> getDependencies() {
+        return dependencies;
+    }
 
     /**
      * Returns a string representation of this task.

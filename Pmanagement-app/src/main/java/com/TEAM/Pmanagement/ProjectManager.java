@@ -8,7 +8,6 @@ import java.io.*;
 import java.util.LinkedList;
 import java.util.List;
 
-
 /**
  * Project Manager class.
  * Manages project, task and user data.
@@ -25,14 +24,14 @@ public class ProjectManager {
 
     /** File name used for persistent data storage. */
     private String DATA_FILE = "pmanagement_data.dat";
-    
+
     /** List containing all managed projects. */
     private LinkedList<Project> projects;
-    
+
     /** List containing all registered users. */
     private LinkedList<User> users;
-    
-    /** 
+
+    /**
      * Silent mode flag.
      * If true, non-critical console output will be suppressed.
      * Useful for automated testing.
@@ -46,9 +45,9 @@ public class ProjectManager {
     public ProjectManager() {
         projects = new LinkedList<>();
         users = new LinkedList<>();
-        
+
         loadData();
-        
+
         // Add default admin user if valid user doesn't exist
         if (users.isEmpty()) {
             users.add(new User("admin", "1234", "Manager"));
@@ -67,7 +66,7 @@ public class ProjectManager {
         this.users = new LinkedList<>();
         this.projects = new LinkedList<>();
     }
-    
+
     /**
      * Enables or disables silent mode.
      * In silent mode, console output is suppressed.
@@ -113,7 +112,7 @@ public class ProjectManager {
             }
         }
     }
-    
+
     /**
      * Resets all data to initial state.
      * Creates default admin user.
@@ -133,17 +132,17 @@ public class ProjectManager {
      * @param desc Project description
      */
     public void createProject(String name, String desc) {
-        // Create unique ID
+        // Create unique ID by finding the maximum existing ID and incrementing
         int newId = 1;
         for (Project p : projects) {
             if (p.getId() >= newId) {
                 newId = p.getId() + 1;
             }
         }
-        
+
         Project p = new Project(newId, name, desc);
         projects.add(p);
-        saveData();
+        saveData(); // Persist changes
     }
 
     /**
@@ -151,44 +150,44 @@ public class ProjectManager {
      * Automatically assigns a unique task ID.
      * 
      * @param projectId The project ID to add the task to
-     * @param taskName The name of the task
+     * @param taskName  The name of the task
      */
     public void addTaskToProject(int projectId, String taskName) {
         Project p = getProjectById(projectId);
         if (p != null) {
-            // Unique Task ID
+            // Incrementing max existing task ID to ensure uniqueness within project
             int newTaskId = 1;
             for (Task t : p.getTasks()) {
                 if (t.getId() >= newTaskId) {
                     newTaskId = t.getId() + 1;
                 }
             }
-            
+
             Task t = new Task(newTaskId, taskName);
             p.addTask(t);
-            saveData();
+            saveData(); // Auto-save after adding task
         }
     }
 
     /**
      * Adds a dependency between two tasks.
      * 
-     * @param projectId The project ID
-     * @param taskId The task that will depend on another
+     * @param projectId    The project ID
+     * @param taskId       The task that will depend on another
      * @param dependencyId The task ID that must be completed first
      */
     public void addDependency(int projectId, int taskId, int dependencyId) {
         Project p = getProjectById(projectId);
         if (p != null) {
             Task targetTask = null;
-            
+
             for (Task t : p.getTasks()) {
                 if (t.getId() == taskId) {
                     targetTask = t;
                     break;
                 }
             }
-            
+
             if (targetTask != null) {
                 targetTask.addDependency(dependencyId);
                 saveData();
@@ -209,6 +208,7 @@ public class ProjectManager {
             return;
         }
 
+        // Use Tarjan's SCC algorithm to identify cycles in the dependency graph
         SccAlgorithm scc = new SccAlgorithm();
         List<List<Integer>> cycles = scc.findCycles(p.getTasks());
 
@@ -245,7 +245,7 @@ public class ProjectManager {
             System.out.println(p.toString());
         }
     }
-    
+
     /**
      * Finds a project by its ID.
      * 
@@ -254,7 +254,8 @@ public class ProjectManager {
      */
     public Project getProjectById(int id) {
         for (Project p : projects) {
-            if (p.getId() == id) return p;
+            if (p.getId() == id)
+                return p;
         }
         return null;
     }
@@ -268,7 +269,7 @@ public class ProjectManager {
         users.add(user);
         saveData();
     }
-    
+
     /**
      * Finds a user by username.
      * 
@@ -286,41 +287,45 @@ public class ProjectManager {
 
     /**
      * Gets all registered users.
+     * 
      * @return LinkedList of all users
      */
-    public LinkedList<User> getUsers() { 
-        return users; 
+    public LinkedList<User> getUsers() {
+        return users;
     }
-    
+
     /**
      * Gets all projects.
+     * 
      * @return LinkedList of all projects
      */
-    public LinkedList<Project> getProjects() { 
-        return projects; 
+    public LinkedList<Project> getProjects() {
+        return projects;
     }
-    
+
     /**
      * Gets the total number of projects.
+     * 
      * @return Project count
      */
     public int getProjectCount() {
         return projects.size();
     }
-    
+
     /**
      * Gets the total number of users.
+     * 
      * @return User count
      */
     public int getUserCount() {
         return users.size();
     }
-    
+
     /**
      * Updates the status of a task.
      * 
      * @param projectId The project ID
-     * @param taskId The task ID
+     * @param taskId    The task ID
      * @param newStatus The new status to set
      * @return true if update was successful
      */
@@ -329,7 +334,7 @@ public class ProjectManager {
         if (p == null) {
             return false;
         }
-        
+
         for (Task t : p.getTasks()) {
             if (t.getId() == taskId) {
                 t.setStatus(newStatus);
@@ -339,12 +344,12 @@ public class ProjectManager {
         }
         return false;
     }
-    
+
     /**
      * Finds a task by project ID and task ID.
      * 
      * @param projectId The project ID
-     * @param taskId The task ID
+     * @param taskId    The task ID
      * @return The Task if found, null otherwise
      */
     public Task getTaskById(int projectId, int taskId) {
@@ -352,7 +357,7 @@ public class ProjectManager {
         if (p == null) {
             return null;
         }
-        
+
         for (Task t : p.getTasks()) {
             if (t.getId() == taskId) {
                 return t;
@@ -360,9 +365,9 @@ public class ProjectManager {
         }
         return null;
     }
-    
+
     // --- REPORTING METHODS ---
-    
+
     /**
      * Displays progress timeline for a project.
      * Shows all tasks with their current status.
@@ -375,11 +380,11 @@ public class ProjectManager {
             System.out.println("[X] HATA: Proje bulunamadi!");
             return;
         }
-        
+
         System.out.println("\n+============================================================+");
         System.out.println("|  PROGRESS TIMELINE: " + padRight(p.getProjectName(), 40) + "|");
         System.out.println("+============================================================+");
-        
+
         if (p.getTasks().isEmpty()) {
             System.out.println("|  No tasks in this project yet.                           |");
         } else {
@@ -393,7 +398,7 @@ public class ProjectManager {
         }
         System.out.println("+============================================================+");
     }
-    
+
     /**
      * Generates a detailed report for a single project.
      * Includes task counts by status.
@@ -406,28 +411,31 @@ public class ProjectManager {
             System.out.println("[X] HATA: Proje bulunamadi!");
             return;
         }
-        
+
         System.out.println("\n+============================================================+");
         System.out.println("|  PROJECT REPORT: " + padRight(p.getProjectName(), 44) + "|");
         System.out.println("+============================================================+");
         System.out.println("|  Project ID:     " + padRight(String.valueOf(p.getId()), 45) + "|");
         System.out.println("|  Description:    " + padRight(truncate(p.getDescription(), 43), 45) + "|");
         System.out.println("|  Total Tasks:    " + padRight(String.valueOf(p.getTasks().size()), 45) + "|");
-        
+
         int pending = 0, inProgress = 0, completed = 0;
         for (Task t : p.getTasks()) {
             String status = t.getStatus();
-            if ("Pending".equals(status)) pending++;
-            else if ("In Progress".equals(status)) inProgress++;
-            else if ("Completed".equals(status)) completed++;
+            if ("Pending".equals(status))
+                pending++;
+            else if ("In Progress".equals(status))
+                inProgress++;
+            else if ("Completed".equals(status))
+                completed++;
         }
-        
+
         System.out.println("|  Pending:        " + padRight(String.valueOf(pending), 45) + "|");
         System.out.println("|  In Progress:    " + padRight(String.valueOf(inProgress), 45) + "|");
         System.out.println("|  Completed:      " + padRight(String.valueOf(completed), 45) + "|");
         System.out.println("+============================================================+");
     }
-    
+
     /**
      * Generates reports for all projects.
      * Iterates through all projects and generates individual reports.
@@ -437,12 +445,12 @@ public class ProjectManager {
             System.out.println("[!] No projects found yet.");
             return;
         }
-        
+
         for (Project p : projects) {
             generateProjectReport(p.getId());
         }
     }
-    
+
     /**
      * Views project dependencies.
      * Placeholder method for compatibility with Pmanagement class.
@@ -451,26 +459,30 @@ public class ProjectManager {
         // This method is called from Pmanagement but the actual logic is in Pmanagement
         // This is a placeholder to maintain compatibility
     }
-    
+
     /**
      * Pads a string to the right with spaces.
+     * 
      * @param s String to pad
      * @param n Total length
      * @return Padded string
      */
     private String padRight(String s, int n) {
-        if (s == null) s = "";
+        if (s == null)
+            s = "";
         return String.format("%-" + n + "s", s);
     }
-    
+
     /**
      * Truncates a string to maximum length.
-     * @param s String to truncate
+     * 
+     * @param s      String to truncate
      * @param maxLen Maximum length
      * @return Truncated string with ellipsis if needed
      */
     private String truncate(String s, int maxLen) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.length() <= maxLen ? s : s.substring(0, maxLen - 3) + "...";
     }
 }
