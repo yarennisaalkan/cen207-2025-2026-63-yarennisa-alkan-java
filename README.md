@@ -368,7 +368,7 @@ mvn test jacoco:report
 open Pmanagement-app/target/site/jacoco/index.html
 ```
 
-## 📚 Documentation
+##  Documentation
 
 Generate Doxygen documentation:
 ```bash
@@ -377,7 +377,7 @@ doxygen Doxyfile
 
 The documentation will be generated in the `docs/` directory.
 
-## 📄 License
+##  License
 
 This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
 
