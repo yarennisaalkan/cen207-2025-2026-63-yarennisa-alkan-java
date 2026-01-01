@@ -17,7 +17,8 @@ The application is designed as a **console-based Java program** and focuses on c
 | Department   | Computer Engineering             |
 
 
-## 👥 Team Members
+
+## 👥  Team Members
 
 | Name | Student ID | Email |
 |------|------------|-------|
