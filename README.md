@@ -106,4 +106,7 @@ Navigate to the project root directory and run:
 mvn clean package
 
 ## Contributors
-- Habibe Kol
+- Habibe KOL
+- Yaren Nisa ALKAN
+- Ahmet Eren YÜKSEL
+- Muhammed Emin ŞEKER
