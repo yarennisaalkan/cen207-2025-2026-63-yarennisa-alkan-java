@@ -104,3 +104,6 @@ Navigate to the project root directory and run:
 
 ```bash
 mvn clean package
+
+## Contributors
+- Habibe Kol
